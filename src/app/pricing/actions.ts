@@ -9,7 +9,7 @@ export type StartCheckoutResult = { transactionId: string; email: string } | { e
 
 /**
  * Creates the transaction on the server so the client can't change the price or the user it's linked to.
- * Signed-out visitors are sent to sign up, then back to /pricing, which reopens checkout for the same price.
+ * proxy.ts already sends signed-out visitors to sign up; this covers a session that expired on the checkout page.
  */
 export async function startCheckout(priceId: string): Promise<StartCheckoutResult> {
   if (typeof priceId !== "string" || !findCatalogPrice(priceId)) {
@@ -18,8 +18,7 @@ export async function startCheckout(priceId: string): Promise<StartCheckoutResul
 
   const session = await getSession();
   if (!session) {
-    const returnTo = `/pricing?${new URLSearchParams({ checkout: priceId })}`;
-    redirect(`/signup?${new URLSearchParams({ callbackURL: returnTo })}`);
+    redirect(`/signup?${new URLSearchParams({ callbackURL: `/checkout/${priceId}` })}`);
   }
 
   try {

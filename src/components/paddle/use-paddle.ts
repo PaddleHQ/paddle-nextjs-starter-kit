@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckoutEventNames, initializePaddle, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { env } from "@/env";
 
 // Shared across components so Paddle.js is downloaded and initialised once per page load.
@@ -12,9 +12,28 @@ function loadPaddle() {
     environment: env.NEXT_PUBLIC_PADDLE_ENV,
     token: env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,
     checkout: { settings: { displayMode: "overlay", theme: "dark", variant: "one-page" } },
-    eventCallback: lockScrollBehindOverlay,
+    eventCallback: (event) => {
+      lockScrollBehindOverlay(event);
+      for (const listener of listeners) listener(event);
+    },
   });
   return paddlePromise;
+}
+
+// Paddle.js takes one eventCallback at initialisation, so components subscribe through this set instead.
+type CheckoutListener = (event: PaddleEventData) => void;
+const listeners = new Set<CheckoutListener>();
+
+/** Calls `listener` for every Paddle Checkout event while the component is mounted. */
+export function useCheckoutEvents(listener: CheckoutListener) {
+  const onEvent = useEffectEvent(listener);
+  useEffect(() => {
+    const subscriber: CheckoutListener = (event) => onEvent(event);
+    listeners.add(subscriber);
+    return () => {
+      listeners.delete(subscriber);
+    };
+  }, []);
 }
 
 // Paddle's overlay doesn't stop the page behind it from scrolling.

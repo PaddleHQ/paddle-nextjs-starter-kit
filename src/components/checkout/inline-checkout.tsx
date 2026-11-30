@@ -1,0 +1,127 @@
+"use client";
+
+import { CheckoutEventNames, type CheckoutEventsData, type CheckoutOpenOptions } from "@paddle/paddle-js";
+import { useEffect, useRef, useState } from "react";
+import { startCheckout, type StartCheckoutResult } from "@/app/pricing/actions";
+import { useCheckoutEvents, usePaddle } from "@/components/paddle/use-paddle";
+import type { Interval, Tier } from "@/lib/catalog";
+import { OrderSummary } from "./order-summary";
+
+const FRAME_CLASS = "paddle-checkout-frame";
+
+type CheckoutSettings = NonNullable<CheckoutOpenOptions["settings"]>;
+
+// Paddle renders the payment form inside FRAME_CLASS; the order summary next to it is ours.
+const INLINE_SETTINGS: CheckoutSettings = {
+  displayMode: "inline",
+  variant: "one-page",
+  theme: "dark",
+  frameTarget: FRAME_CLASS,
+  frameInitialHeight: 450,
+  frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
+};
+
+const OVERLAY_SETTINGS: CheckoutSettings = { displayMode: "overlay", variant: "one-page", theme: "dark" };
+
+type Mode = "inline" | "overlay";
+
+export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Interval }) {
+  const paddleState = usePaddle();
+  const priceId = tier.prices[interval];
+  const [transaction, setTransaction] = useState<StartCheckoutResult | null>(null);
+  const [checkout, setCheckout] = useState<CheckoutEventsData | null>(null);
+  const [mode, setMode] = useState<Mode>("inline");
+  const requested = useRef(false);
+  const overlayLoaded = useRef(false);
+
+  // A ref rather than effect cleanup, so React's dev double-run doesn't create a second transaction.
+  useEffect(() => {
+    if (paddleState.status !== "ready" || requested.current) return;
+    requested.current = true;
+    startCheckout(priceId).then(setTransaction, (error: unknown) => {
+      console.error("startCheckout failed", error);
+      setTransaction({ error: "We couldn't start checkout. Please try again" });
+    });
+  }, [paddleState.status, priceId]);
+
+  useEffect(() => {
+    if (paddleState.status !== "ready" || !transaction || "error" in transaction) return;
+    const { paddle } = paddleState;
+    paddle.Checkout.open({
+      transactionId: transaction.transactionId,
+      customer: { email: transaction.email },
+      settings: {
+        ...(mode === "inline" ? INLINE_SETTINGS : OVERLAY_SETTINGS),
+        successUrl: new URL("/checkout/success", window.location.origin).href,
+      },
+    });
+    return () => paddle.Checkout.close();
+  }, [paddleState, transaction, mode]);
+
+  useCheckoutEvents((event) => {
+    // Switching to the overlay closes the inline checkout first, which also fires "closed". Only a close after the
+    // overlay has loaded means the visitor dismissed it, so put the same checkout back inline.
+    if (event.name === CheckoutEventNames.CHECKOUT_LOADED && mode === "overlay") overlayLoaded.current = true;
+    if (event.name === CheckoutEventNames.CHECKOUT_CLOSED) {
+      if (mode === "overlay" && overlayLoaded.current) {
+        overlayLoaded.current = false;
+        setMode("inline");
+      }
+      return;
+    }
+    if (event.data?.transaction_id && transaction && "transactionId" in transaction) {
+      if (event.data.transaction_id === transaction.transactionId) setCheckout(event.data);
+    }
+  });
+
+  let error: string | null = null;
+  if (paddleState.status === "error") error = "Checkout couldn't load. Check your connection and refresh the page";
+  else if (transaction && "error" in transaction) error = transaction.error;
+
+  return (
+    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px]">
+      <section aria-label="Payment" className="order-2 flex flex-col gap-4 md:order-1">
+        {error && (
+          <p role="alert" className="rounded-lg border border-border p-6 text-sm text-destructive-foreground">
+            {error}
+          </p>
+        )}
+        {!error && !checkout && mode === "inline" && <FrameSkeleton />}
+        {mode === "overlay" && (
+          <div className="flex flex-col items-start gap-3 rounded-lg border border-border p-6">
+            <p className="font-medium">Checkout is open in a pop-up</p>
+            <button type="button" onClick={() => setMode("inline")} className="text-sm underline underline-offset-4">
+              Show it on this page instead
+            </button>
+          </div>
+        )}
+        {/* Always mounted: Paddle looks the container up by class name when it opens inline. */}
+        <div className={FRAME_CLASS} hidden={mode !== "inline"} />
+        {!error && mode === "inline" && (
+          <p className="text-sm text-muted-foreground">
+            Prefer a pop-up?{" "}
+            <button
+              type="button"
+              onClick={() => setMode("overlay")}
+              disabled={!checkout}
+              className="cursor-pointer underline underline-offset-4 disabled:cursor-default disabled:opacity-50"
+            >
+              Open this checkout as an overlay
+            </button>
+          </p>
+        )}
+      </section>
+      <OrderSummary tier={tier} interval={interval} checkout={checkout} className="order-1 md:sticky md:top-8 md:order-2" />
+    </div>
+  );
+}
+
+function FrameSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading checkout" className="flex flex-col gap-4">
+      {[0, 1, 2].map((row) => (
+        <span key={row} className="h-12 w-full animate-pulse rounded-md bg-muted" />
+      ))}
+    </div>
+  );
+}

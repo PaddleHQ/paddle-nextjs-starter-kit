@@ -11,42 +11,38 @@
 ## How a purchase flows
 
 1. `/pricing` shows localised prices from Paddle.js `PricePreview`. Paddle detects the visitor's country from their IP address unless they pick one.
-2. **Get started** calls the `startCheckout` server action ([`src/app/pricing/actions.ts`](../src/app/pricing/actions.ts)). It rejects any price that isn't in the catalog config.
-   - **Signed out:** sends the visitor to `/signup?callbackURL=/pricing?checkout=<priceId>`. After sign-up they come back and checkout opens automatically.
-   - **Signed in:** creates a Paddle transaction on the server with `customData.userId`. Paddle copies this to the subscription, so webhooks can link it to the user.
-3. The client opens Paddle Checkout for that transaction, with the user's email filled in.
-4. On success, Paddle redirects to `/checkout/success`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
+2. **Get started** links to `/checkout/<priceId>`. Only catalog prices have a page there; any other ID is a 404.
+   - **Signed out:** `src/proxy.ts` sends the visitor to `/signup?callbackURL=/checkout/<priceId>`, and they come back to the same checkout after signing up.
+3. The checkout page calls the `startCheckout` server action ([`src/app/pricing/actions.ts`](../src/app/pricing/actions.ts)). It checks the price against the catalog again and creates a Paddle transaction with `customData.userId`. Paddle copies this to the subscription, so webhooks can link it to the user.
+4. The page opens Paddle Checkout for that transaction, with the user's email filled in.
+5. On success, Paddle redirects to `/checkout/success`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
 
-## Overlay checkout (default)
+## Inline checkout (default)
 
-Checkout opens as an overlay on top of the pricing page. Defaults are set once when Paddle.js loads, in [`src/components/paddle/use-paddle.ts`](../src/components/paddle/use-paddle.ts):
+[`src/components/checkout/inline-checkout.tsx`](../src/components/checkout/inline-checkout.tsx) embeds Paddle's payment form in the page, inside a `.paddle-checkout-frame` element. Everything around it is the app's own UI.
 
-```ts
-checkout: { settings: { displayMode: "overlay", theme: "dark", variant: "one-page" } }
-```
+- **Order summary:** [`order-summary.tsx`](../src/components/checkout/order-summary.tsx) is built from Paddle's checkout events (`checkout.loaded`, `checkout.updated` and so on). Subtotal, tax, discount and total update as the visitor changes their country or postcode. Components subscribe to these events with `useCheckoutEvents` from [`use-paddle.ts`](../src/components/paddle/use-paddle.ts), because Paddle.js accepts only one `eventCallback`.
+- **Monthly/yearly switch:** links to the other price's checkout page, which starts a new transaction for it.
+- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`theme`, `variant`, `frameStyle`, `frameInitialHeight`). See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
 
-## Switching to inline checkout
+## Overlay checkout
 
-Inline checkout embeds the form in your own page, so you can show an order summary next to it.
+The same page has an **Open this checkout as an overlay** link. It reopens the same transaction with `displayMode: "overlay"`. When the visitor closes the overlay, checkout goes back inline. Page scrolling is locked while an overlay is open.
 
-1. Add a page, for example `src/app/checkout/[priceId]/page.tsx`, with a container element: `<div className="checkout-container" />`.
-2. Call `startCheckout(priceId)` from that page instead of from the pricing cards, then open checkout with inline settings:
+To use the overlay only, without a checkout page:
+
+1. Point **Get started** on the pricing cards at a button that calls `startCheckout(priceId)` instead of linking to `/checkout/<priceId>`.
+2. Open the result with overlay settings:
 
    ```ts
    paddle.Checkout.open({
      transactionId,
      customer: { email },
      settings: {
-       displayMode: "inline",
-       frameTarget: "checkout-container", // class name of the container
-       frameInitialHeight: 450,
-       frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
+       displayMode: "overlay",
        successUrl: new URL("/checkout/success", window.location.origin).href,
      },
    });
    ```
 
-3. Point the pricing cards' **Get started** button at the new page.
-4. To keep an order summary in sync, listen for `checkout.loaded` and `checkout.updated` in the `eventCallback` passed to `initializePaddle`.
-
-See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for the full list of settings and events.
+3. For signed-out visitors, `startCheckout` redirects to sign-up. Send them back to `/pricing` and reopen checkout from there.

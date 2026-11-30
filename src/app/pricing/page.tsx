@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { PricingTable } from "@/components/pricing/pricing-table";
-import { ResumeCheckout } from "@/components/pricing/resume-checkout";
 import { catalog } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "Pricing | AeroEdit" };
@@ -17,11 +15,6 @@ export default function PricingPage() {
           Start with the plan that fits today and switch as you grow. Prices are shown in your local currency.
         </p>
       </header>
-
-      {/* Reads the URL, so it can't be part of the prerendered page. */}
-      <Suspense fallback={null}>
-        <ResumeCheckout />
-      </Suspense>
 
       <PricingTable tiers={catalog.tiers} />
     </main>

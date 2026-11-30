@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { Check } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Interval, Tier } from "@/lib/catalog";
 import type { LocalisedPrice } from "./use-price-preview";
@@ -9,11 +10,9 @@ interface Props {
   interval: Interval;
   price: LocalisedPrice | "loading" | "error";
   yearlySaving: number;
-  buttonState: "ready" | "pending" | "disabled";
-  onSelect: () => void;
 }
 
-export function TierCard({ tier, interval, price, yearlySaving, buttonState, onSelect }: Props) {
+export function TierCard({ tier, interval, price, yearlySaving }: Props) {
   return (
     <article
       className={cn(
@@ -33,13 +32,8 @@ export function TierCard({ tier, interval, price, yearlySaving, buttonState, onS
 
       <PriceBlock price={price} interval={interval} yearlySaving={yearlySaving} />
 
-      <Button
-        variant={tier.featured ? "default" : "secondary"}
-        className="w-full"
-        disabled={buttonState !== "ready"}
-        onClick={onSelect}
-      >
-        {buttonState === "pending" ? "Opening checkout…" : "Get started"}
+      <Button asChild variant={tier.featured ? "default" : "secondary"} className="w-full">
+        <Link href={`/checkout/${tier.prices[interval]}`}>Get started</Link>
       </Button>
 
       <ul className="flex flex-col gap-3 text-sm">

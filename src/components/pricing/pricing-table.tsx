@@ -5,14 +5,12 @@ import { usePaddle } from "@/components/paddle/use-paddle";
 import type { Interval, Tier } from "@/lib/catalog";
 import { BillingToggle, CountrySelect } from "./pricing-controls";
 import { TierCard } from "./tier-card";
-import { useCheckout } from "./use-checkout";
 import { usePricePreview, type LocalisedPrice } from "./use-price-preview";
 
 export function PricingTable({ tiers }: { tiers: Tier[] }) {
   const [interval, setInterval] = useState<Interval>("month");
   const [countryCode, setCountryCode] = useState<string | null>(null);
   const paddleState = usePaddle();
-  const checkout = useCheckout(paddleState);
   const preview = usePricePreview(
     paddleState,
     tiers.flatMap((tier) => [tier.prices.month, tier.prices.year]),
@@ -40,33 +38,16 @@ export function PricingTable({ tiers }: { tiers: Tier[] }) {
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        {tiers.map((tier) => {
-          const priceId = tier.prices[interval];
-          return (
-            <TierCard
-              key={tier.id}
-              tier={tier}
-              interval={interval}
-              price={priceFor(priceId)}
-              yearlySaving={savings.get(tier.id) ?? 0}
-              buttonState={
-                checkout.pendingPriceId === priceId
-                  ? "pending"
-                  : checkout.ready && !checkout.pendingPriceId
-                    ? "ready"
-                    : "disabled"
-              }
-              onSelect={() => checkout.openCheckout(priceId)}
-            />
-          );
-        })}
+        {tiers.map((tier) => (
+          <TierCard
+            key={tier.id}
+            tier={tier}
+            interval={interval}
+            price={priceFor(tier.prices[interval])}
+            yearlySaving={savings.get(tier.id) ?? 0}
+          />
+        ))}
       </div>
-
-      {(checkout.error || checkout.unavailable) && (
-        <p role="alert" className="text-center text-sm text-destructive-foreground">
-          {checkout.error ?? "Checkout couldn't load. Check your connection and refresh the page"}
-        </p>
-      )}
     </div>
   );
 }
