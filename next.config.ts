@@ -11,6 +11,10 @@ if (!existsSync(path.join(process.cwd(), "src/catalog/catalog.json"))) {
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // The pricing page lives at / like the original AeroEdit demo. Keep old links working.
+  async redirects() {
+    return [{ source: "/pricing", destination: "/", permanent: false }];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

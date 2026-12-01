@@ -20,10 +20,15 @@ export function OrderSummary({ tier, interval, checkout, className }: Props) {
   const recurring = checkout?.recurring_totals;
 
   return (
-    <aside className={cn("flex flex-col gap-6 rounded-lg border border-border bg-background/80 p-6", className)}>
+    <aside
+      className={cn(
+        "relative flex flex-col gap-6 rounded-[10px] bg-muted p-6",
+        className,
+      )}
+    >
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">You’re subscribing to</p>
-        <h1 className="text-2xl font-medium">AeroEdit {tier.name}</h1>
+        <h1 className="text-2xl font-medium">Aero Edit {tier.name}</h1>
       </header>
 
       <IntervalSwitch tier={tier} interval={interval} />
@@ -31,7 +36,7 @@ export function OrderSummary({ tier, interval, checkout, className }: Props) {
       <ul className="flex flex-col gap-2 text-sm">
         {tier.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2">
-            <Check aria-hidden className="mt-0.5 size-4 text-[#fff480]" />
+            <Check aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
             {feature}
           </li>
         ))}
@@ -51,7 +56,7 @@ export function OrderSummary({ tier, interval, checkout, className }: Props) {
             )}
           </>
         ) : (
-          <span className="h-24 w-full animate-pulse rounded-md bg-muted" aria-label="Loading totals" />
+          <span className="h-24 w-full animate-pulse rounded-[8px] bg-background" aria-label="Loading totals" />
         )}
       </dl>
     </aside>
@@ -73,7 +78,7 @@ function IntervalSwitch({ tier, interval }: Pick<Props, "tier" | "interval">) {
     { value: "year", label: "Yearly" },
   ];
   return (
-    <nav aria-label="Billing period" className="grid grid-cols-2 rounded-full border border-border p-1 text-sm">
+    <nav aria-label="Billing period" className="grid grid-cols-2 rounded-[10px] border border-input p-1 text-sm">
       {options.map(({ value, label }) => (
         <Link
           key={value}
@@ -81,7 +86,7 @@ function IntervalSwitch({ tier, interval }: Pick<Props, "tier" | "interval">) {
           replace
           aria-current={value === interval ? "page" : undefined}
           className={cn(
-            "rounded-full px-4 py-1.5 text-center font-medium transition-colors",
+            "rounded-[7px] px-4 py-1.5 text-center font-medium transition-colors",
             value === interval ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
           )}
         >

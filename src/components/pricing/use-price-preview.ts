@@ -11,12 +11,15 @@ export interface LocalisedPrice {
   tax: string | null;
   /** Pre-tax amount in the currency's smallest unit, used to work out the yearly saving. */
   subtotalMinor: number;
+  /** `total` and `tax` in the smallest unit, for working out a yearly plan's monthly equivalent. */
+  totalMinor: number;
+  taxMinor: number;
 }
 
 export type PricePreviewState =
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; prices: Record<string, LocalisedPrice>; countryCode: string | null };
+  | { status: "ready"; prices: Record<string, LocalisedPrice>; countryCode: string | null; currencyCode: string };
 
 /** `countryCode` null lets Paddle detect the visitor's country from their IP address. */
 export function usePricePreview(paddleState: PaddleState, priceIds: string[], countryCode: string | null): PricePreviewState {
@@ -39,10 +42,20 @@ export function usePricePreview(paddleState: PaddleState, priceIds: string[], co
             total: item.formattedTotals.total,
             tax: Number(item.totals.tax) > 0 ? item.formattedTotals.tax : null,
             subtotalMinor: Number(item.totals.subtotal),
+            totalMinor: Number(item.totals.total),
+            taxMinor: Number(item.totals.tax),
           };
         }
         if (active) {
-          setResult({ key: requestKey, state: { status: "ready", prices, countryCode: data.address?.countryCode ?? null } });
+          setResult({
+            key: requestKey,
+            state: {
+              status: "ready",
+              prices,
+              countryCode: data.address?.countryCode ?? null,
+              currencyCode: data.currencyCode,
+            },
+          });
         }
       })
       .catch((error: unknown) => {

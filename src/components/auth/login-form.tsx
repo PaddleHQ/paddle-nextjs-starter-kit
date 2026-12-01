@@ -21,7 +21,7 @@ export function LoginForm({ callbackURL }: { callbackURL?: string }) {
         defaultValue={state.values?.email}
       />
       <AuthField id="password" label="Password" type="password" autoComplete="current-password" required />
-      <Button type="submit" variant="secondary" className="w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         Log in
       </Button>
       <FormError message={state.error} />

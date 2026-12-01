@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import nextEnv from "@next/env";
 import { Environment, Paddle } from "@paddle/paddle-node-sdk";
-import type { CountryCode, Price, Product } from "@paddle/paddle-node-sdk";
+import type { CountryCode, Price, Product, TaxMode } from "@paddle/paddle-node-sdk";
 
 type Interval = "month" | "year";
 type Amounts = Record<"USD" | LocalCurrency, string>;
@@ -37,7 +37,7 @@ const TIERS: TierDefinition[] = [
     id: "starter",
     name: "Starter",
     description: "Ideal for individuals who want to get started with simple design tasks.",
-    features: ["1 workspace", "Limited collaboration", "Export to PNG and SVG"],
+    features: ["One editor seat", "Up to 3 projects", "Export to PNG and SVG", "Community support"],
     amounts: {
       month: { USD: "1000", GBP: "800", EUR: "900" },
       year: { USD: "10000", GBP: "8000", EUR: "9000" },
@@ -47,7 +47,7 @@ const TIERS: TierDefinition[] = [
     id: "pro",
     name: "Pro",
     description: "Enhanced design tools for scaling teams who need more flexibility.",
-    features: ["Everything in Starter", "Unlimited workspaces", "Advanced editing tools", "Integrations"],
+    features: ["Up to 10 editor seats", "Unlimited projects", "Shared team libraries", "Version history", "Email support"],
     featured: true,
     amounts: {
       month: { USD: "3000", GBP: "2400", EUR: "2800" },
@@ -58,13 +58,22 @@ const TIERS: TierDefinition[] = [
     id: "advanced",
     name: "Advanced",
     description: "Powerful tools designed for extensive collaboration and customization.",
-    features: ["Everything in Pro", "Single sign on (SSO)", "Advanced version control", "Assets library", "Guest accounts"],
+    features: [
+      "Unlimited editor seats",
+      "Everything in Pro",
+      "Custom roles and permissions",
+      "Single sign-on",
+      "Priority support",
+    ],
     amounts: {
       month: { USD: "6000", GBP: "4800", EUR: "5500" },
       year: { USD: "60000", GBP: "48000", EUR: "55000" },
     },
   },
 ];
+
+// Prices include tax where local law expects it (the UK and EU) and add it at checkout elsewhere.
+const TAX_MODE = "location" satisfies TaxMode;
 
 const TIER_KEY = "starter_kit_tier";
 const OUTPUT = resolve(import.meta.dirname, "../src/catalog/catalog.json");
@@ -129,9 +138,9 @@ async function upsertPrice(tier: TierDefinition, productId: string, interval: In
   );
 
   if (match) {
-    if (sameOverrides(match, unitPriceOverrides)) return match;
+    if (sameOverrides(match, unitPriceOverrides) && match.taxMode === TAX_MODE) return match;
     console.log(`  updating local prices for ${tier.name} ${interval}ly`);
-    return paddle.prices.update(match.id, { unitPriceOverrides });
+    return paddle.prices.update(match.id, { unitPriceOverrides, taxMode: TAX_MODE });
   }
 
   // Changing the USD amount creates a new price instead of editing the old one, so existing subscribers keep theirs.
@@ -141,6 +150,7 @@ async function upsertPrice(tier: TierDefinition, productId: string, interval: In
     description: `${tier.name} ${interval}ly`,
     unitPrice: { amount: amounts.USD, currencyCode: "USD" },
     unitPriceOverrides,
+    taxMode: TAX_MODE,
     billingCycle: { interval, frequency: 1 },
   });
 }

@@ -1,3 +1,4 @@
+import type { PaddlePlan } from "@paddle/better-auth";
 import * as z from "zod";
 import catalogJSON from "@/catalog/catalog.json";
 import { env } from "@/env";
@@ -21,6 +22,7 @@ const catalogSchema = z.object({
 });
 
 export type Tier = z.infer<typeof tierSchema>;
+export type TierId = Tier["id"];
 
 function loadCatalog() {
   const parsed = catalogSchema.safeParse(catalogJSON);
@@ -37,6 +39,14 @@ function loadCatalog() {
 }
 
 export const catalog = loadCatalog();
+export const tiers: Tier[] = catalog.tiers;
+
+/** The same tiers in the shape the Paddle Better Auth plugin expects. */
+export const plans: PaddlePlan[] = tiers.map((tier) => ({
+  name: tier.id,
+  priceId: tier.prices.month,
+  annualPriceId: tier.prices.year,
+}));
 
 /** The only way to turn a price ID from a request into a plan, so checkout can't be opened for anything else. */
 export function findCatalogPrice(priceId: string): { tier: Tier; interval: Interval } | null {

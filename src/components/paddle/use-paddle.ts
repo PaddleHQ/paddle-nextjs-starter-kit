@@ -11,7 +11,7 @@ function loadPaddle() {
   paddlePromise ??= initializePaddle({
     environment: env.NEXT_PUBLIC_PADDLE_ENV,
     token: env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,
-    checkout: { settings: { displayMode: "overlay", theme: "dark", variant: "one-page" } },
+    checkout: { settings: { displayMode: "overlay", variant: "one-page" } },
     eventCallback: (event) => {
       lockScrollBehindOverlay(event);
       for (const listener of listeners) listener(event);

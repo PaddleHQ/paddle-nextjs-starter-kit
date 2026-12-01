@@ -28,7 +28,7 @@ function SignupCard({ callbackURL }: { callbackURL?: string }) {
       footer={
         <>
           Already have an account?{" "}
-          <Link href={withCallback("/login", callbackURL)} className="text-white">
+          <Link href={withCallback("/login", callbackURL)} className="text-foreground underline underline-offset-4">
             Log in
           </Link>
         </>

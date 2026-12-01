@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/session";
 
 export default function DashboardPage() {
   return (
-    <main className="flex flex-col items-start gap-4 p-8">
+    <main className="mx-auto flex min-h-[60vh] max-w-6xl flex-col items-start gap-4 px-4 py-16 md:px-8">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <SignedInAs />

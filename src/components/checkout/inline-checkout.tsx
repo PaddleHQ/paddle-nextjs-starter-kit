@@ -2,8 +2,9 @@
 
 import { CheckoutEventNames, type CheckoutEventsData, type CheckoutOpenOptions } from "@paddle/paddle-js";
 import { useEffect, useRef, useState } from "react";
-import { startCheckout, type StartCheckoutResult } from "@/app/pricing/actions";
+import { startCheckout, type StartCheckoutResult } from "@/app/(site)/checkout/actions";
 import { useCheckoutEvents, usePaddle } from "@/components/paddle/use-paddle";
+import { resolvedTheme } from "@/components/site/theme";
 import type { Interval, Tier } from "@/lib/catalog";
 import { OrderSummary } from "./order-summary";
 
@@ -15,13 +16,13 @@ type CheckoutSettings = NonNullable<CheckoutOpenOptions["settings"]>;
 const INLINE_SETTINGS: CheckoutSettings = {
   displayMode: "inline",
   variant: "one-page",
-  theme: "dark",
   frameTarget: FRAME_CLASS,
   frameInitialHeight: 450,
   frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
 };
 
-const OVERLAY_SETTINGS: CheckoutSettings = { displayMode: "overlay", variant: "one-page", theme: "dark" };
+const OVERLAY_SETTINGS: CheckoutSettings = { displayMode: "overlay", variant: "one-page" };
+
 
 type Mode = "inline" | "overlay";
 
@@ -52,6 +53,8 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
       customer: { email: transaction.email },
       settings: {
         ...(mode === "inline" ? INLINE_SETTINGS : OVERLAY_SETTINGS),
+        // Matches the site's theme: the footer toggle's choice, or the system setting.
+        theme: resolvedTheme(),
         successUrl: new URL("/checkout/success", window.location.origin).href,
       },
     });
@@ -80,15 +83,18 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
 
   return (
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px]">
-      <section aria-label="Payment" className="order-2 flex flex-col gap-4 md:order-1">
+      <section
+        aria-label="Payment"
+        className="order-2 flex flex-col gap-4 rounded-[10px] border border-border p-4 md:order-1 md:p-6"
+      >
         {error && (
-          <p role="alert" className="rounded-lg border border-border p-6 text-sm text-destructive-foreground">
+          <p role="alert" className="p-2 text-sm text-destructive">
             {error}
           </p>
         )}
         {!error && !checkout && mode === "inline" && <FrameSkeleton />}
         {mode === "overlay" && (
-          <div className="flex flex-col items-start gap-3 rounded-lg border border-border p-6">
+          <div className="flex flex-col items-start gap-3 p-2">
             <p className="font-medium">Checkout is open in a pop-up</p>
             <button type="button" onClick={() => setMode("inline")} className="text-sm underline underline-offset-4">
               Show it on this page instead
@@ -111,7 +117,7 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
           </p>
         )}
       </section>
-      <OrderSummary tier={tier} interval={interval} checkout={checkout} className="order-1 md:sticky md:top-8 md:order-2" />
+      <OrderSummary tier={tier} interval={interval} checkout={checkout} className="order-1 md:sticky md:top-24 md:order-2" />
     </div>
   );
 }
@@ -120,7 +126,7 @@ function FrameSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading checkout" className="flex flex-col gap-4">
       {[0, 1, 2].map((row) => (
-        <span key={row} className="h-12 w-full animate-pulse rounded-md bg-muted" />
+        <span key={row} className="h-12 w-full animate-pulse rounded-[8px] bg-muted" />
       ))}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { findCatalogPrice } from "@/lib/catalog";
-import { paddle } from "@/lib/paddle";
+import { paddleClient } from "@/lib/paddle";
 import { getSession } from "@/lib/session";
 
 export type StartCheckoutResult = { transactionId: string; email: string } | { error: string };
@@ -22,7 +22,7 @@ export async function startCheckout(priceId: string): Promise<StartCheckoutResul
   }
 
   try {
-    const transaction = await paddle.transactions.create({
+    const transaction = await paddleClient.transactions.create({
       items: [{ priceId, quantity: 1 }],
       // Copied to the subscription, so webhooks and entitlements can tie it back to this user.
       customData: { userId: session.user.id },

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getEntitlements } from "@/lib/entitlements";
 import { requireSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Thanks for subscribing | AeroEdit" };
+export const metadata: Metadata = { title: "Thanks for subscribing | Aero Edit" };
 
 export default function CheckoutSuccessPage() {
   return (
