@@ -12,8 +12,7 @@ import { ConfirmDialog } from "@/components/dashboard/subscription/confirm-dialo
 import { Button } from "@/components/ui/button";
 import type { SubscriptionDetails } from "@/lib/billing-mappers";
 import { formatDate } from "@/lib/format";
-
-type ActionKey = "pause" | "cancel" | "cancelNow" | "resume";
+import { availableActions, type SubscriptionActionKey as ActionKey } from "@/lib/subscription-state";
 
 interface ActionConfig {
   button: string;
@@ -64,21 +63,6 @@ function actionConfigs(periodEnd: string | null): Record<ActionKey, ActionConfig
       run: resumeSubscription,
     },
   };
-}
-
-function availableActions({ status, scheduledChange }: Pick<SubscriptionDetails, "status" | "scheduledChange">) {
-  if (scheduledChange) return [];
-  switch (status) {
-    case "active":
-    case "trialing":
-      return ["pause", "cancel"] as const;
-    case "paused":
-      return ["resume", "cancelNow"] as const;
-    case "past_due":
-      return ["cancel"] as const;
-    default:
-      return [];
-  }
 }
 
 export function SubscriptionActions({ subscription }: { subscription: SubscriptionDetails }) {

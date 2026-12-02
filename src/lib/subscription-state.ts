@@ -1,0 +1,31 @@
+// Which buttons and alerts the subscription page shows for each state; pure so the whole grid is unit tested.
+import type { SubscriptionDetails } from "./billing-mappers.ts";
+
+type State = Pick<SubscriptionDetails, "status" | "scheduledChange">;
+export type SubscriptionActionKey = "pause" | "cancel" | "cancelNow" | "resume";
+export type SubscriptionAlertKind = "canceled" | "past_due" | "scheduled" | "paused";
+
+export function availableActions({ status, scheduledChange }: State): SubscriptionActionKey[] {
+  if (scheduledChange) return [];
+  switch (status) {
+    case "active":
+    case "trialing":
+      return ["pause", "cancel"];
+    case "paused":
+      return ["resume", "cancelNow"];
+    case "past_due":
+      return ["cancel"];
+    default:
+      return [];
+  }
+}
+
+export function subscriptionAlerts({ status, scheduledChange }: State): SubscriptionAlertKind[] {
+  if (status === "canceled") return ["canceled"];
+  const alerts: SubscriptionAlertKind[] = [];
+  if (status === "past_due") alerts.push("past_due");
+  // A past-due cancel stays scheduled until the unpaid period ends, so it needs its own alert and Undo.
+  if (scheduledChange?.action === "pause" || scheduledChange?.action === "cancel") alerts.push("scheduled");
+  else if (status === "paused") alerts.push("paused");
+  return alerts;
+}
