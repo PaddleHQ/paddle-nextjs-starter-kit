@@ -3,11 +3,14 @@ import { Suspense } from "react";
 import { DashboardPageHeader } from "@/components/dashboard/layout/page-header";
 import { dashboardCardClassName } from "@/components/dashboard/subscription/card-styles";
 import { ErrorCard } from "@/components/dashboard/subscription/error-card";
+import { InvoiceButton } from "@/components/dashboard/subscription/invoice-button";
 import { NextPaymentCard } from "@/components/dashboard/subscription/next-payment-card";
 import { NoSubscriptionCard } from "@/components/dashboard/subscription/no-subscription-card";
 import { RecentPaymentsCard } from "@/components/dashboard/subscription/recent-payments-card";
+import { SubscriptionActions } from "@/components/dashboard/subscription/subscription-actions";
 import { SubscriptionAlerts } from "@/components/dashboard/subscription/subscription-alerts";
 import { SubscriptionHeader } from "@/components/dashboard/subscription/subscription-header";
+import { UndoButton } from "@/components/dashboard/subscription/undo-button";
 import { Card } from "@/components/ui/card";
 import { getPaymentMethod, getRecentPayments, getSubscriptionDetails } from "@/lib/billing";
 import { requireSession } from "@/lib/session";
@@ -43,8 +46,8 @@ async function SubscriptionContent() {
 
   return (
     <div className="flex flex-col gap-8">
-      <SubscriptionHeader subscription={subscription} />
-      <SubscriptionAlerts subscription={subscription} />
+      <SubscriptionHeader subscription={subscription} actions={<SubscriptionActions subscription={subscription} />} />
+      <SubscriptionAlerts subscription={subscription} undo={<UndoButton subscriptionId={subscription.id} />} />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {subscription.nextPayment && (
           <NextPaymentCard
@@ -53,7 +56,10 @@ async function SubscriptionContent() {
             updatePaymentMethodUrl={subscription.updatePaymentMethodUrl}
           />
         )}
-        <RecentPaymentsCard payments={payments} />
+        <RecentPaymentsCard
+          payments={payments}
+          renderAction={(payment) => <InvoiceButton transactionId={payment.id} />}
+        />
       </div>
     </div>
   );
