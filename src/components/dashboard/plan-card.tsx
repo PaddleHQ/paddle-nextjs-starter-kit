@@ -16,7 +16,7 @@ export async function PlanCard() {
       <CardHeader className="p-0">
         <CardTitle className="flex items-center justify-between gap-4 border-b border-border pb-6">
           <span className="text-xl font-medium">{plan ? plan.name : "No active plan"}</span>
-          {status && <StatusBadge status={status} />}
+          {plan && status && <StatusBadge status={status} />}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-6 p-0 pt-6">
