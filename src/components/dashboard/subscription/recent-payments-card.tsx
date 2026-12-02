@@ -20,18 +20,18 @@ export function RecentPaymentsCard({ payments, renderAction }: Props) {
         <ul>
           {payments.map((payment) => (
             <li key={payment.id} className="flex flex-col gap-4 border-b border-border py-6 last:border-b-0 last:pb-0">
-              <span className="text-base leading-4 text-muted-foreground">{formatDate(payment.date)}</span>
-              <div className="flex flex-wrap items-center justify-between gap-5">
-                <div className="flex flex-wrap items-center gap-5">
-                  <span className="text-base leading-4 font-semibold">{payment.label}</span>
-                  {payment.amount && (
-                    <span className="text-base leading-4 font-semibold">
-                      {formatMoney(payment.amount, payment.currencyCode)}
-                    </span>
-                  )}
-                  <StatusBadge status={payment.status} />
-                </div>
+              <div className="flex items-center justify-between gap-5">
+                <span className="text-base leading-4 text-muted-foreground">{formatDate(payment.date)}</span>
                 {renderAction?.(payment)}
+              </div>
+              <div className="flex flex-wrap items-center gap-5">
+                <span className="text-base leading-4 font-semibold">{payment.label}</span>
+                {payment.amount && (
+                  <span className="text-base leading-4 font-semibold">
+                    {formatMoney(payment.amount, payment.currencyCode)}
+                  </span>
+                )}
+                <StatusBadge status={payment.status} />
               </div>
             </li>
           ))}
