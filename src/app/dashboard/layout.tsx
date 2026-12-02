@@ -5,7 +5,6 @@ import { DashboardGradient } from "@/components/dashboard/layout/dashboard-gradi
 import { Sidebar } from "@/components/dashboard/layout/sidebar";
 import { SidebarUserInfo } from "@/components/dashboard/layout/sidebar-user-info";
 import { Toaster } from "@/components/ui/sonner";
-import "./dashboard.css";
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (

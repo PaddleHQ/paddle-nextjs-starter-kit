@@ -3,7 +3,6 @@
 import { CreditCard, Home } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 
 const sidebarItems = [
   { title: "Dashboard", icon: Home, href: "/dashboard" },
@@ -22,9 +21,7 @@ export function Sidebar() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={cn("dashboard-sidebar-items flex items-center gap-3 rounded-xs px-4 py-3 text-base", {
-                "dashboard-sidebar-items-active": active,
-              })}
+              className="flex items-center gap-3 rounded-xs px-4 py-3 text-base hover:bg-[#161d1d] aria-[current=page]:bg-[#161d1d] [&_svg]:text-[#4b4f4f] hover:[&_svg]:text-primary aria-[current=page]:[&_svg]:text-primary"
             >
               <Icon className="size-6" />
               {title}
