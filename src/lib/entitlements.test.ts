@@ -13,7 +13,7 @@ vi.mock("@/db", () => {
 });
 vi.mock("@/db/schema", () => ({ user: { id: "id", email: "email" } }));
 vi.mock("@/lib/paddle", () => ({
-  paddleClient: {
+  paddleSdk: {
     customers: { list: (...args: unknown[]) => ({ next: () => mocks.listCustomers(...args) }) },
     subscriptions: { list: (...args: unknown[]) => ({ next: () => mocks.listSubscriptions(...args) }) },
   },

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema";
 import { findCatalogPrice, type Interval } from "@/lib/catalog";
-import { paddleClient } from "@/lib/paddle";
+import { paddleSdk } from "@/lib/paddle";
 
 export interface Entitlements {
   plan: { tierId: string; name: string; interval: Interval } | null;
@@ -24,10 +24,10 @@ export async function getEntitlements(userId: string): Promise<Entitlements> {
   const [row] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
   if (!row) return NO_PLAN;
 
-  const customers = await paddleClient.customers.list({ email: [row.email] }).next();
+  const customers = await paddleSdk.customers.list({ email: [row.email] }).next();
   if (customers.length === 0) return NO_PLAN;
 
-  const subscriptions = await paddleClient.subscriptions
+  const subscriptions = await paddleSdk.subscriptions
     .list({ customerId: customers.map((customer) => customer.id), status: ACCESS_STATUSES, perPage: 50 })
     .next();
   // Emails aren't verified, so only trust subscriptions our own checkout tagged with this user's ID.
