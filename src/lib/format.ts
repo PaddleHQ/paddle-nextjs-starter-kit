@@ -1,8 +1,15 @@
+// Paddle's zero-decimal currencies. Intl's own exponents differ for some (HUF, COP), so they can't be trusted here.
+const ZERO_DECIMAL_CURRENCIES = new Set(["JPY", "KRW", "CLP", "VND"]);
+
 // Paddle sends amounts as strings in the currency's minor unit, so 1000 is $10.00 but ¥1,000.
 export function formatMoney(minorUnits: string, currencyCode: string): string {
-  const formatter = new Intl.NumberFormat("en-US", { style: "currency", currency: currencyCode });
-  const exponent = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-  return formatter.format(Number(minorUnits) / 10 ** exponent);
+  const decimals = ZERO_DECIMAL_CURRENCIES.has(currencyCode) ? 0 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currencyCode,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(Number(minorUnits) / 10 ** decimals);
 }
 
 // UTC so the server and the browser render the same day for Paddle's UTC timestamps.

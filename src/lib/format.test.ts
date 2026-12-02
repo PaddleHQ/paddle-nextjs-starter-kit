@@ -13,6 +13,12 @@ describe("formatMoney", () => {
 
   test("formats zero-decimal currencies without dividing", () => {
     assert.equal(formatMoney("1000", "JPY"), "¥1,000");
+    assert.equal(formatMoney("20276", "VND"), "₫20,276");
+  });
+
+  test("uses Paddle's two decimals where Intl uses none", () => {
+    assert.equal(formatMoney("25200", "HUF"), "HUF\u00a0252.00");
+    assert.equal(formatMoney("298000", "COP"), "COP\u00a02,980.00");
   });
 });
 
