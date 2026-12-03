@@ -1,7 +1,7 @@
+import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardPageHeader } from "@/components/dashboard/layout/page-header";
-import { dashboardCardClassName } from "@/components/dashboard/subscription/card-styles";
 import { ErrorCard } from "@/components/dashboard/subscription/error-card";
 import { InvoiceButton } from "@/components/dashboard/subscription/invoice-button";
 import { NextPaymentCard } from "@/components/dashboard/subscription/next-payment-card";
@@ -11,10 +11,10 @@ import { SubscriptionActions } from "@/components/dashboard/subscription/subscri
 import { SubscriptionAlerts } from "@/components/dashboard/subscription/subscription-alerts";
 import { SubscriptionHeader } from "@/components/dashboard/subscription/subscription-header";
 import { UndoButton } from "@/components/dashboard/subscription/undo-button";
-import { Card } from "@/components/ui/card";
 import { getPaymentMethod, getRecentPayments, getSubscriptionDetails } from "@/lib/billing";
 import { requireSession } from "@/lib/session";
-import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Subscription | Aero Edit" };
 
 export default function SubscriptionPage() {
   return (
@@ -68,10 +68,10 @@ async function SubscriptionContent() {
 function SubscriptionSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true" aria-label="Loading subscription">
-      <div className="h-32 w-full max-w-md animate-pulse rounded-xl bg-muted/30" />
+      <div className="h-32 w-full max-w-md animate-pulse rounded-[10px] bg-skeleton" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className={cn(dashboardCardClassName, "h-48 animate-pulse")} />
-        <Card className={cn(dashboardCardClassName, "h-48 animate-pulse")} />
+        <div className="h-48 animate-pulse rounded-[10px] bg-skeleton" />
+        <div className="h-48 animate-pulse rounded-[10px] bg-skeleton" />
       </div>
     </div>
   );

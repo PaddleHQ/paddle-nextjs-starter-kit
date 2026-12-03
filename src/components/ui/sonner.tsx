@@ -7,13 +7,16 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
+import { useSyncExternalStore } from "react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { readChoice, subscribeToChoice } from "@/components/site/theme"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  // The app is dark-only, so no theme provider is needed.
+  // Follows the footer's theme toggle. On "system", Sonner tracks the OS setting itself.
+  const theme = useSyncExternalStore(subscribeToChoice, readChoice, () => "system" as const)
   return (
     <Sonner
-      theme="dark"
+      theme={theme}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

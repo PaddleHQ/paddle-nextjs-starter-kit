@@ -14,24 +14,23 @@ interface Props {
 export function NextPaymentCard({ nextPayment, paymentMethod, updatePaymentMethodUrl }: Props) {
   return (
     <Card className={cn(dashboardCardClassName, "gap-6")}>
-      <div className="flex flex-col gap-6 border-b border-border pb-6">
-        <h3 className="text-xl font-medium">Next payment</h3>
-        <p className="flex flex-wrap items-end gap-1">
-          <span className="text-xl leading-5 font-medium text-primary">
+      <div className={cn("flex flex-col gap-4", paymentMethod && "border-b border-border pb-6")}>
+        <h3 className="text-lg leading-tight font-semibold">Next payment</h3>
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="font-display text-[32px] leading-none font-medium tracking-[-0.02em]">
             {formatMoney(nextPayment.amount, nextPayment.currencyCode)}
           </span>
-          <span className="text-base leading-4 text-muted-foreground">due</span>
-          <span className="text-base leading-4 font-semibold text-primary">{formatDate(nextPayment.date)}</span>
+          <span className="text-muted-foreground">due {formatDate(nextPayment.date)}</span>
         </p>
       </div>
       {paymentMethod && (
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex flex-col gap-4">
-            <span className="text-base leading-4 text-muted-foreground">Payment method</span>
-            <span className="text-base leading-4 font-semibold">{describePaymentMethod(paymentMethod)}</span>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm text-muted-foreground">Payment method</span>
+            <span className="font-medium">{describePaymentMethod(paymentMethod)}</span>
           </div>
           {updatePaymentMethodUrl && (
-            <Button asChild size="sm" variant="outline" className="border-border">
+            <Button asChild size="sm" variant="secondary">
               <a href={updatePaymentMethodUrl} target="_blank" rel="noopener noreferrer">
                 Update
               </a>

@@ -90,8 +90,7 @@ export function SubscriptionActions({ subscription }: { subscription: Subscripti
         <Button
           key={key}
           size="sm"
-          variant="outline"
-          className="border-border"
+          variant="secondary"
           disabled={isPending}
           onClick={() => setConfirming(key)}
         >

@@ -7,21 +7,21 @@ export function SubscriptionHeader({ subscription, actions }: { subscription: Su
   const { price } = subscription;
   return (
     <div className="flex flex-col items-start justify-between gap-6 sm:flex-row">
-      <div className="flex flex-col gap-6">
-        <h2 className="text-3xl leading-9 font-medium">{subscription.productName}</h2>
-        <div className="flex flex-wrap items-center gap-6">
-          {price.amount && (
-            <div className="flex items-end gap-1">
-              <span className="text-4xl leading-9 font-medium">{formatMoney(price.amount, price.currencyCode)}</span>
-              <span className="text-sm leading-[14px] font-medium text-muted-foreground">
-                {formatBillingCycle(price.cycle)}
-              </span>
-            </div>
-          )}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-[22px] leading-tight font-semibold">{subscription.productName}</h2>
           <StatusBadge status={subscription.status} />
         </div>
+        {price.amount && (
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-display text-[56px] leading-none font-medium tracking-[-0.03em]">
+              {formatMoney(price.amount, price.currencyCode)}
+            </span>
+            <span className="text-base text-muted-foreground">{formatBillingCycle(price.cycle)}</span>
+          </p>
+        )}
         {subscription.startedAt && (
-          <p className="text-base leading-5 text-muted-foreground">Started {formatDate(subscription.startedAt)}</p>
+          <p className="text-sm text-muted-foreground">Started {formatDate(subscription.startedAt)}</p>
         )}
       </div>
       {actions}

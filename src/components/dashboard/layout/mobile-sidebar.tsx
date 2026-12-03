@@ -9,11 +9,11 @@ export function MobileSidebar() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="shrink-0 md:hidden" aria-label="Open navigation menu">
-          <Menu className="size-5" />
+        <Button variant="secondary" size="icon" className="shrink-0 md:hidden" aria-label="Open navigation menu">
+          <Menu aria-hidden strokeWidth={1.75} className="size-4" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="flex flex-col pt-12">
+      <SheetContent side="left" className="flex flex-col justify-between gap-6 px-4 pt-14 pb-6">
         <SheetTitle className="sr-only">Navigation</SheetTitle>
         <Sidebar />
         <Suspense>

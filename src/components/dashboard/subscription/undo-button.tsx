@@ -17,7 +17,7 @@ export function UndoButton({ subscriptionId }: { subscriptionId: string }) {
   }
 
   return (
-    <Button size="sm" variant="outline" className="border-border" disabled={isPending} onClick={undo}>
+    <Button size="sm" variant="secondary" disabled={isPending} onClick={undo}>
       Undo
     </Button>
   );

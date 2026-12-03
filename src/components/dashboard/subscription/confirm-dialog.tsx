@@ -29,10 +29,10 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button size="sm" variant="secondary" onClick={() => onOpenChange(false)}>
             Go back
           </Button>
-          <Button variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
+          <Button size="sm" variant={destructive ? "destructive" : "default"} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </DialogFooter>

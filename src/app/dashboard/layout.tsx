@@ -1,7 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
-import { DashboardGradient } from "@/components/dashboard/layout/dashboard-gradient";
 import { Sidebar } from "@/components/dashboard/layout/sidebar";
 import { SidebarUserInfo } from "@/components/dashboard/layout/sidebar-user-info";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,26 +6,16 @@ import { Toaster } from "@/components/ui/sonner";
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   return (
     <>
-      <div className="relative grid min-h-screen w-full overflow-hidden md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-        <DashboardGradient />
-        <aside className="relative hidden border-r md:block">
-          <div className="flex h-full flex-col gap-2">
-            <div className="flex items-center pt-8 pb-10 pl-6">
-              <Link href="/" className="flex items-center gap-2 font-semibold">
-                <Image src="/assets/icons/logo/aeroedit-icon.svg" alt="AeroEdit" width={41} height={41} />
-              </Link>
-            </div>
-            <div className="flex grow flex-col">
-              <Sidebar />
-              <Suspense>
-                <SidebarUserInfo />
-              </Suspense>
-            </div>
-          </div>
+      <div className="mx-auto grid min-h-[60vh] w-full max-w-[1160px] items-start gap-x-12 px-8 pt-10 md:grid-cols-[200px_minmax(0,1fr)] md:pt-16">
+        {/* Sticks below the site header, which is 4rem tall. */}
+        <aside className="sticky top-24 hidden flex-col gap-6 md:flex">
+          <Sidebar />
+          <Suspense>
+            <SidebarUserInfo />
+          </Suspense>
         </aside>
-        <main className="flex flex-col gap-6 p-4 lg:gap-8 lg:p-8">{children}</main>
+        <main className="flex min-w-0 flex-col gap-8">{children}</main>
       </div>
-      {/* Outside the grid: Sonner's <section> would otherwise take a grid row and shorten the sidebar. */}
       <Toaster />
     </>
   );

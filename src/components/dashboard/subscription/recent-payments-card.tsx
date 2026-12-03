@@ -13,26 +13,22 @@ interface Props {
 export function RecentPaymentsCard({ payments, renderAction }: Props) {
   return (
     <Card className={dashboardCardClassName}>
-      <h3 className="border-b border-border pb-6 text-xl font-medium">Recent payments</h3>
+      <h3 className="text-lg leading-tight font-semibold">Recent payments</h3>
       {payments.length === 0 ? (
-        <p className="pt-6 text-base text-muted-foreground">No payments yet.</p>
+        <p className="pt-4 text-muted-foreground">No payments yet.</p>
       ) : (
-        <ul>
+        <ul className="mt-6 divide-y divide-border border-t border-border">
           {payments.map((payment) => (
-            <li key={payment.id} className="flex flex-col gap-4 border-b border-border py-6 last:border-b-0 last:pb-0">
-              <div className="flex items-center justify-between gap-5">
-                <span className="text-base leading-4 text-muted-foreground">{formatDate(payment.date)}</span>
-                {renderAction?.(payment)}
+            <li key={payment.id} className="flex items-center justify-between gap-4 py-4 last:pb-0">
+              <div className="flex min-w-0 flex-col gap-2">
+                <span className="text-sm text-muted-foreground">{formatDate(payment.date)}</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-medium">
+                  <span>{payment.label}</span>
+                  {payment.amount && <span>{formatMoney(payment.amount, payment.currencyCode)}</span>}
+                  <StatusBadge status={payment.status} />
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-5">
-                <span className="text-base leading-4 font-semibold">{payment.label}</span>
-                {payment.amount && (
-                  <span className="text-base leading-4 font-semibold">
-                    {formatMoney(payment.amount, payment.currencyCode)}
-                  </span>
-                )}
-                <StatusBadge status={payment.status} />
-              </div>
+              {renderAction?.(payment)}
             </li>
           ))}
         </ul>

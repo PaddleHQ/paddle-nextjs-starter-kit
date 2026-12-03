@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { SubscriptionDetails } from "@/lib/billing";
 import { formatDate } from "@/lib/format";
 import { type SubscriptionAlertKind, subscriptionAlerts } from "@/lib/subscription-state";
+import { cn } from "@/lib/utils";
 
 export function SubscriptionAlerts({ subscription, undo }: { subscription: SubscriptionDetails; undo?: ReactNode }) {
   const alerts = subscriptionAlerts(subscription);
@@ -34,7 +35,7 @@ function SubscriptionAlert({
           title={subscription.canceledAt ? `Canceled on ${formatDate(subscription.canceledAt)}` : "Canceled"}
           description="This subscription is no longer active."
           action={
-            <Button asChild size="sm" variant="outline" className="border-border">
+            <Button asChild size="sm" variant="secondary">
               <Link href="/">View plans</Link>
             </Button>
           }
@@ -48,7 +49,7 @@ function SubscriptionAlert({
           description="We couldn't take your last payment. Update your payment method to keep your subscription."
           action={
             subscription.updatePaymentMethodUrl && (
-              <Button asChild size="sm" variant="outline" className="border-border">
+              <Button asChild size="sm" variant="secondary">
                 <a href={subscription.updatePaymentMethodUrl} target="_blank" rel="noopener noreferrer">
                   Update payment method
                 </a>
@@ -93,7 +94,10 @@ function AlertWithAction({
   return (
     <Alert
       variant={destructive ? "destructive" : "default"}
-      className="flex items-center justify-between gap-4 bg-background/50"
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-4 rounded-[10px] px-5 py-4",
+        destructive ? "border-destructive/40 bg-transparent" : "border-transparent bg-muted",
+      )}
     >
       <div>
         <AlertTitle>{title}</AlertTitle>

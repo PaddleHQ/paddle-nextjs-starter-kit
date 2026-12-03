@@ -19,8 +19,8 @@ export function InvoiceButton({ transactionId }: { transactionId: string }) {
   }
 
   return (
-    <Button size="sm" variant="outline" className="border-border" disabled={isPending} onClick={download}>
-      <Download aria-hidden />
+    <Button size="sm" variant="secondary" disabled={isPending} onClick={download}>
+      <Download aria-hidden strokeWidth={1.75} className="size-4" />
       Invoice
     </Button>
   );
