@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { availableActions, subscriptionAlerts } from "./subscription-state";
+import { availableActions, canChangePlan, subscriptionAlerts } from "./subscription-state";
 
 const scheduled = (action: "pause" | "cancel") => ({ action, effectiveAt: "2026-12-23T10:00:00Z" });
 
@@ -51,5 +51,23 @@ describe("subscriptionAlerts", () => {
   test("shows paused and canceled states", () => {
     expect(subscriptionAlerts({ status: "paused", scheduledChange: null })).toEqual(["paused"]);
     expect(subscriptionAlerts({ status: "canceled", scheduledChange: null })).toEqual(["canceled"]);
+  });
+});
+
+describe("canChangePlan", () => {
+  test("allows a plan change on an active or trialing subscription", () => {
+    expect(canChangePlan({ status: "active", scheduledChange: null })).toBe(true);
+    expect(canChangePlan({ status: "trialing", scheduledChange: null })).toBe(true);
+  });
+
+  test("blocks a plan change while a pause or cancel is scheduled", () => {
+    expect(canChangePlan({ status: "active", scheduledChange: scheduled("pause") })).toBe(false);
+    expect(canChangePlan({ status: "active", scheduledChange: scheduled("cancel") })).toBe(false);
+  });
+
+  test("blocks a plan change when paused, past due or canceled", () => {
+    expect(canChangePlan({ status: "paused", scheduledChange: null })).toBe(false);
+    expect(canChangePlan({ status: "past_due", scheduledChange: null })).toBe(false);
+    expect(canChangePlan({ status: "canceled", scheduledChange: null })).toBe(false);
   });
 });
