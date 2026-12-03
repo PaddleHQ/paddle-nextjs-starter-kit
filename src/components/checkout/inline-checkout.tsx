@@ -20,11 +20,13 @@ const INLINE_SETTINGS: CheckoutSettings = {
   variant: "one-page",
   frameTarget: FRAME_CLASS,
   frameInitialHeight: 450,
-  frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
+  // min-width: the form reflows cleanly down to about 270px, and a 320px phone leaves it 288px.
+  // color-scheme: Paddle's page declares none. If the frame inherits `dark` from our theme toggle, the browser paints
+  // a white backdrop behind it, and Paddle.js only resets this when the system itself is dark.
+  frameStyle: "width: 100%; min-width: 280px; background-color: transparent; border: none; color-scheme: light;",
 };
 
 const OVERLAY_SETTINGS: CheckoutSettings = { displayMode: "overlay", variant: "one-page" };
-
 
 type Mode = "inline" | "overlay";
 
@@ -86,10 +88,11 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
   else if (transaction && "error" in transaction) error = transaction;
 
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+      {/* No card around the form on phones: its border and padding would leave Paddle's frame too little room. */}
       <section
         aria-label="Payment"
-        className="order-2 flex flex-col gap-4 rounded-[10px] border border-border p-4 md:order-1 md:p-6"
+        className="order-2 flex flex-col gap-4 sm:rounded-[10px] sm:border sm:border-border sm:p-4 md:p-6 lg:order-1"
       >
         {error && (
           <div role="alert" className="flex flex-col items-start gap-3 p-2 text-sm">
@@ -126,7 +129,7 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
           </p>
         )}
       </section>
-      <OrderSummary tier={tier} interval={interval} checkout={checkout} className="order-1 md:sticky md:top-24 md:order-2" />
+      <OrderSummary tier={tier} interval={interval} checkout={checkout} className="order-1 lg:sticky lg:top-24 lg:order-2" />
     </div>
   );
 }
