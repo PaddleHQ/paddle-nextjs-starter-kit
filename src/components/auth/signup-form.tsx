@@ -22,7 +22,7 @@ export function SignupForm({ callbackURL }: { callbackURL?: string }) {
         defaultValue={state.values?.email}
       />
       <AuthField id="password" label="Password" type="password" autoComplete="new-password" minLength={8} required />
-      <Button type="submit" variant="secondary" className="w-full" disabled={pending}>
+      <Button type="submit" className="w-full" disabled={pending}>
         Sign up
       </Button>
       <FormError message={state.error} />

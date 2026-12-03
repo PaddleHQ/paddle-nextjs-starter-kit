@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,7 @@ export function AuthField({ id, label, className, ...props }: Props) {
       <Label className="leading-5 text-muted-foreground" htmlFor={id}>
         {label}
       </Label>
-      <Input id={id} name={id} className="rounded-xs border-border" {...props} />
+      <Input id={id} name={id} className={cn("h-12 rounded-[10px] border-input", className)} {...props} />
     </div>
   );
 }

@@ -1,22 +1,42 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { CountryProvider } from "@/components/pricing/country-context";
+import { LocalizationBanner } from "@/components/pricing/localization-banner";
+import { SiteShell } from "@/components/site/site-shell";
+import { THEME_INIT_SCRIPT } from "@/components/site/theme";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "AeroEdit",
+  title: "Aero Edit",
   description:
-    "AeroEdit is a powerful team design collaboration app and image editor. With plans for businesses of all sizes, streamline your workflow with real-time collaboration, advanced editing tools, and seamless project management.",
+    "Aero Edit is a demo design-tool brand run by Paddle. Plans for teams of every size, from start-up to enterprise.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} min-h-full dark`}>
-      <body className="min-h-full font-sans antialiased">{children}</body>
+    // The head script sets data-theme before React hydrates, so the server's <html> attributes won't match.
+    <html lang="en" className={`${instrumentSans.variable} ${bricolage.variable} min-h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full font-sans antialiased">
+        <CountryProvider>
+          <LocalizationBanner />
+          <SiteShell>{children}</SiteShell>
+        </CountryProvider>
+      </body>
     </html>
   );
 }
