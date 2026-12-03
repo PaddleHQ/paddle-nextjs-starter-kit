@@ -15,8 +15,12 @@
 1. The home page (`/`) shows localised prices from Paddle.js `PricePreview`. Paddle detects the visitor's country from their IP address unless they pick one in the "Preview localized prices" banner.
 2. **Get started** links to `/checkout/<priceId>`. Only catalog prices have a page there; any other ID is a 404.
    - **Signed out:** `src/proxy.ts` sends the visitor to `/signup?callbackURL=/checkout/<priceId>`, and they come back to the same checkout after signing up.
-3. The checkout page calls the `startCheckout` server action ([`src/app/(site)/checkout/actions.ts`](../src/app/(site)/checkout/actions.ts)). It checks the price against the catalog again and creates a Paddle transaction with `customData.userId`. Paddle copies this to the subscription, so webhooks can link it to the user.
-4. The page opens Paddle Checkout for that transaction, with the user's email filled in.
+3. The checkout page calls `startCheckout` ([`src/components/checkout/start-checkout.ts`](../src/components/checkout/start-checkout.ts)), which asks the Paddle Better Auth plugin for a transaction with `authClient.paddle.checkout({ plan, annual, disableRedirect: true })`. On the server, the plugin:
+   - looks the price up from the plan name, so the browser can't choose a price outside the catalog.
+   - creates the user's Paddle customer on their first checkout and saves it as `user.paddleCustomerId`. Its webhooks use that link to work out whose subscription it is.
+   - creates the transaction for that customer, tagged with `customData.userId`.
+   - refuses with `ALREADY_SUBSCRIBED` when the user has a subscription that isn't canceled. The page then points them to the dashboard.
+4. The page opens Paddle Checkout for that transaction. The transaction already has the customer, so Paddle doesn't ask for an email.
 5. On success, Paddle redirects to `/checkout/success`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
 
 ## Inline checkout (default)
@@ -33,13 +37,12 @@ The same page has an **Open this checkout as an overlay** link. It reopens the s
 
 To use the overlay only, without a checkout page:
 
-1. Point **Get started** on the pricing cards in `tier-card.tsx` at a button that calls `startCheckout(priceId)` instead of linking to `/checkout/<priceId>`.
+1. Point **Get started** on the pricing cards in `tier-card.tsx` at a button that calls `startCheckout(tier, interval)` instead of linking to `/checkout/<priceId>`.
 2. Open the result with overlay settings:
 
    ```ts
    paddle.Checkout.open({
      transactionId,
-     customer: { email },
      settings: {
        displayMode: "overlay",
        successUrl: new URL("/checkout/success", window.location.origin).href,
@@ -47,4 +50,9 @@ To use the overlay only, without a checkout page:
    });
    ```
 
-3. For signed-out visitors, `startCheckout` redirects to sign-up. Send them back to `/` and reopen checkout from there.
+3. For signed-out visitors, `startCheckout` returns `{ signedOut: true }`. Send them to sign-up, then back to `/` to reopen checkout from there.
+
+## An email Paddle already knows
+
+Paddle allows one customer per email. If Paddle already has a customer for the user's email and the email isn't verified, the plugin won't link it and checkout shows "This email address already has a billing account we couldn't link". You'll meet this in development after resetting your database: sign up with a new address, such as `you+2@example.com`.
+

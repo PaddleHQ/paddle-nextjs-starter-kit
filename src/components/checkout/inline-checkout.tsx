@@ -1,12 +1,14 @@
 "use client";
 
 import { CheckoutEventNames, type CheckoutEventsData, type CheckoutOpenOptions } from "@paddle/paddle-js";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { startCheckout, type StartCheckoutResult } from "@/app/(site)/checkout/actions";
 import { useCheckoutEvents, usePaddle } from "@/components/paddle/use-paddle";
 import { resolvedTheme } from "@/components/site/theme";
 import type { Interval, Tier } from "@/lib/catalog";
 import { OrderSummary } from "./order-summary";
+import { startCheckout, type StartCheckoutResult } from "./start-checkout";
 
 const FRAME_CLASS = "paddle-checkout-frame";
 
@@ -28,8 +30,9 @@ type Mode = "inline" | "overlay";
 
 export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Interval }) {
   const paddleState = usePaddle();
+  const router = useRouter();
   const priceId = tier.prices[interval];
-  const [transaction, setTransaction] = useState<StartCheckoutResult | null>(null);
+  const [transaction, setTransaction] = useState<Exclude<StartCheckoutResult, { signedOut: true }> | null>(null);
   const [checkout, setCheckout] = useState<CheckoutEventsData | null>(null);
   const [mode, setMode] = useState<Mode>("inline");
   const requested = useRef(false);
@@ -39,18 +42,19 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
   useEffect(() => {
     if (paddleState.status !== "ready" || requested.current) return;
     requested.current = true;
-    startCheckout(priceId).then(setTransaction, (error: unknown) => {
-      console.error("startCheckout failed", error);
-      setTransaction({ error: "We couldn't start checkout. Please try again" });
+    startCheckout(tier, interval).then((result) => {
+      // proxy.ts and the page already checked the session, so this is one that expired while the page was open.
+      if ("signedOut" in result) router.replace(`/signup?${new URLSearchParams({ callbackURL: `/checkout/${priceId}` })}`);
+      else setTransaction(result);
     });
-  }, [paddleState.status, priceId]);
+  }, [paddleState.status, tier, interval, priceId, router]);
 
   useEffect(() => {
     if (paddleState.status !== "ready" || !transaction || "error" in transaction) return;
     const { paddle } = paddleState;
     paddle.Checkout.open({
+      // The transaction already carries the user's Paddle customer, so there's no email to pass.
       transactionId: transaction.transactionId,
-      customer: { email: transaction.email },
       settings: {
         ...(mode === "inline" ? INLINE_SETTINGS : OVERLAY_SETTINGS),
         // Matches the site's theme: the footer toggle's choice, or the system setting.
@@ -77,9 +81,9 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
     }
   });
 
-  let error: string | null = null;
-  if (paddleState.status === "error") error = "Checkout couldn't load. Check your connection and refresh the page";
-  else if (transaction && "error" in transaction) error = transaction.error;
+  let error: { error: string; link?: { href: string; label: string } } | null = null;
+  if (paddleState.status === "error") error = { error: "Checkout couldn't load. Check your connection and refresh the page" };
+  else if (transaction && "error" in transaction) error = transaction;
 
   return (
     <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px]">
@@ -88,9 +92,14 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
         className="order-2 flex flex-col gap-4 rounded-[10px] border border-border p-4 md:order-1 md:p-6"
       >
         {error && (
-          <p role="alert" className="p-2 text-sm text-destructive">
-            {error}
-          </p>
+          <div role="alert" className="flex flex-col items-start gap-3 p-2 text-sm">
+            <p className="text-destructive">{error.error}</p>
+            {error.link && (
+              <Link href={error.link.href} className="underline underline-offset-4">
+                {error.link.label}
+              </Link>
+            )}
+          </div>
         )}
         {!error && !checkout && mode === "inline" && <FrameSkeleton />}
         {mode === "overlay" && (
