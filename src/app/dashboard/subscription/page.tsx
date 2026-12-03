@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardPageHeader } from "@/components/dashboard/layout/page-header";
+import { ChangePlan } from "@/components/dashboard/subscription/change-plan";
 import { ErrorCard } from "@/components/dashboard/subscription/error-card";
 import { InvoiceButton } from "@/components/dashboard/subscription/invoice-button";
 import { NextPaymentCard } from "@/components/dashboard/subscription/next-payment-card";
@@ -46,7 +47,15 @@ async function SubscriptionContent() {
 
   return (
     <div className="flex flex-col gap-8">
-      <SubscriptionHeader subscription={subscription} actions={<SubscriptionActions subscription={subscription} />} />
+      <SubscriptionHeader
+        subscription={subscription}
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <ChangePlan subscription={subscription} />
+            <SubscriptionActions subscription={subscription} />
+          </div>
+        }
+      />
       <SubscriptionAlerts subscription={subscription} undo={<UndoButton subscriptionId={subscription.id} />} />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {subscription.nextPayment && (
