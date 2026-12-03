@@ -1,56 +1,55 @@
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
-import { availableActions, subscriptionAlerts } from "./subscription-state.ts";
+import { describe, expect, test } from "vitest";
+import { availableActions, subscriptionAlerts } from "./subscription-state";
 
 const scheduled = (action: "pause" | "cancel") => ({ action, effectiveAt: "2026-12-23T10:00:00Z" });
 
 describe("availableActions", () => {
   test("offers pause and cancel on an active subscription", () => {
-    assert.deepEqual(availableActions({ status: "active", scheduledChange: null }), ["pause", "cancel"]);
-    assert.deepEqual(availableActions({ status: "trialing", scheduledChange: null }), ["pause", "cancel"]);
+    expect(availableActions({ status: "active", scheduledChange: null })).toEqual(["pause", "cancel"]);
+    expect(availableActions({ status: "trialing", scheduledChange: null })).toEqual(["pause", "cancel"]);
   });
 
   test("offers nothing while a pause or cancel is scheduled", () => {
-    assert.deepEqual(availableActions({ status: "active", scheduledChange: scheduled("pause") }), []);
-    assert.deepEqual(availableActions({ status: "past_due", scheduledChange: scheduled("cancel") }), []);
+    expect(availableActions({ status: "active", scheduledChange: scheduled("pause") })).toEqual([]);
+    expect(availableActions({ status: "past_due", scheduledChange: scheduled("cancel") })).toEqual([]);
   });
 
   test("offers resume and an immediate cancel when paused", () => {
-    assert.deepEqual(availableActions({ status: "paused", scheduledChange: null }), ["resume", "cancelNow"]);
+    expect(availableActions({ status: "paused", scheduledChange: null })).toEqual(["resume", "cancelNow"]);
   });
 
   test("offers only cancel when past due", () => {
-    assert.deepEqual(availableActions({ status: "past_due", scheduledChange: null }), ["cancel"]);
+    expect(availableActions({ status: "past_due", scheduledChange: null })).toEqual(["cancel"]);
   });
 
   test("offers nothing once canceled", () => {
-    assert.deepEqual(availableActions({ status: "canceled", scheduledChange: null }), []);
+    expect(availableActions({ status: "canceled", scheduledChange: null })).toEqual([]);
   });
 });
 
 describe("subscriptionAlerts", () => {
   test("shows nothing for an active subscription", () => {
-    assert.deepEqual(subscriptionAlerts({ status: "active", scheduledChange: null }), []);
+    expect(subscriptionAlerts({ status: "active", scheduledChange: null })).toEqual([]);
   });
 
   test("shows the scheduled pause or cancel", () => {
-    assert.deepEqual(subscriptionAlerts({ status: "active", scheduledChange: scheduled("pause") }), ["scheduled"]);
-    assert.deepEqual(subscriptionAlerts({ status: "active", scheduledChange: scheduled("cancel") }), ["scheduled"]);
+    expect(subscriptionAlerts({ status: "active", scheduledChange: scheduled("pause") })).toEqual(["scheduled"]);
+    expect(subscriptionAlerts({ status: "active", scheduledChange: scheduled("cancel") })).toEqual(["scheduled"]);
   });
 
   test("shows the failed payment and a cancel scheduled while past due", () => {
-    assert.deepEqual(subscriptionAlerts({ status: "past_due", scheduledChange: scheduled("cancel") }), [
+    expect(subscriptionAlerts({ status: "past_due", scheduledChange: scheduled("cancel") })).toEqual([
       "past_due",
       "scheduled",
     ]);
   });
 
   test("shows the failed payment when past due", () => {
-    assert.deepEqual(subscriptionAlerts({ status: "past_due", scheduledChange: null }), ["past_due"]);
+    expect(subscriptionAlerts({ status: "past_due", scheduledChange: null })).toEqual(["past_due"]);
   });
 
   test("shows paused and canceled states", () => {
-    assert.deepEqual(subscriptionAlerts({ status: "paused", scheduledChange: null }), ["paused"]);
-    assert.deepEqual(subscriptionAlerts({ status: "canceled", scheduledChange: null }), ["canceled"]);
+    expect(subscriptionAlerts({ status: "paused", scheduledChange: null })).toEqual(["paused"]);
+    expect(subscriptionAlerts({ status: "canceled", scheduledChange: null })).toEqual(["canceled"]);
   });
 });

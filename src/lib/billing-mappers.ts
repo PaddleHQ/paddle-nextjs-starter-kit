@@ -1,4 +1,4 @@
-// Pure and type-only imports so `node --test` can load it; turns Paddle SDK objects into plain props for components.
+// Turns Paddle SDK objects into plain props for components. Type-only imports, so client components can use it too.
 import type { Interval, Subscription, SubscriptionStatus, TransactionPaymentAttempt } from "@paddle/paddle-node-sdk";
 
 export interface SubscriptionDetails {

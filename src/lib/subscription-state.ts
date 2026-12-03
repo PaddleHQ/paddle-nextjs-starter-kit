@@ -1,5 +1,5 @@
 // Which buttons and alerts the subscription page shows for each state; pure so the whole grid is unit tested.
-import type { SubscriptionDetails } from "./billing-mappers.ts";
+import type { SubscriptionDetails } from "@/lib/billing-mappers";
 
 type State = Pick<SubscriptionDetails, "status" | "scheduledChange">;
 export type SubscriptionActionKey = "pause" | "cancel" | "cancelNow" | "resume";

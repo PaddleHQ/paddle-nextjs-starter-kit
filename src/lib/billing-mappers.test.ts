@@ -1,7 +1,6 @@
-import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe, expect, test } from "vitest";
 import type { Subscription, TransactionPaymentAttempt } from "@paddle/paddle-node-sdk";
-import { paymentLabel, pickPaymentMethod, toSubscriptionDetails } from "./billing-mappers.ts";
+import { paymentLabel, pickPaymentMethod, toSubscriptionDetails } from "./billing-mappers";
 
 function subscription(overrides: Record<string, unknown> = {}): Subscription {
   return {
@@ -31,16 +30,16 @@ function subscription(overrides: Record<string, unknown> = {}): Subscription {
 describe("toSubscriptionDetails", () => {
   test("prices the subscription from its recurring total in the subscription's currency", () => {
     const details = toSubscriptionDetails(subscription());
-    assert.deepEqual(details.price, {
+    expect(details.price).toEqual({
       amount: "1594",
       currencyCode: "GBP",
       cycle: { interval: "month", frequency: 1 },
     });
-    assert.equal(details.productName, "AeroEdit Pro");
+    expect(details.productName).toBe("AeroEdit Pro");
   });
 
   test("takes the next payment from the next transaction's total and billing date", () => {
-    assert.deepEqual(toSubscriptionDetails(subscription()).nextPayment, {
+    expect(toSubscriptionDetails(subscription()).nextPayment).toEqual({
       amount: "2400",
       currencyCode: "GBP",
       date: "2026-12-23T10:00:00Z",
@@ -49,34 +48,34 @@ describe("toSubscriptionDetails", () => {
 
   test("has no next payment when nothing is due", () => {
     const details = toSubscriptionDetails(subscription({ status: "paused", nextBilledAt: null, nextTransaction: null }));
-    assert.equal(details.nextPayment, null);
+    expect(details.nextPayment).toBe(null);
   });
 
   test("keeps the scheduled change's action and date", () => {
     const details = toSubscriptionDetails(
       subscription({ scheduledChange: { action: "pause", effectiveAt: "2026-12-23T10:00:00Z", resumeAt: null } }),
     );
-    assert.deepEqual(details.scheduledChange, { action: "pause", effectiveAt: "2026-12-23T10:00:00Z" });
+    expect(details.scheduledChange).toEqual({ action: "pause", effectiveAt: "2026-12-23T10:00:00Z" });
   });
 
   test("passes through the update payment method link", () => {
-    assert.equal(toSubscriptionDetails(subscription()).updatePaymentMethodUrl, "https://pay.example/update");
-    assert.equal(toSubscriptionDetails(subscription({ managementUrls: null })).updatePaymentMethodUrl, null);
+    expect(toSubscriptionDetails(subscription()).updatePaymentMethodUrl).toBe("https://pay.example/update");
+    expect(toSubscriptionDetails(subscription({ managementUrls: null })).updatePaymentMethodUrl).toBe(null);
   });
 });
 
 describe("paymentLabel", () => {
   test("labels a first payment as new, including the plugin's API-created checkout", () => {
-    assert.equal(paymentLabel("api"), "New");
-    assert.equal(paymentLabel("web"), "New");
+    expect(paymentLabel("api")).toBe("New");
+    expect(paymentLabel("web")).toBe("New");
   });
 
   test("labels a recurring payment as a renewal", () => {
-    assert.equal(paymentLabel("subscription_recurring"), "Renewal");
+    expect(paymentLabel("subscription_recurring")).toBe("Renewal");
   });
 
   test("labels a proration charge as a plan change", () => {
-    assert.equal(paymentLabel("subscription_update"), "Plan change");
+    expect(paymentLabel("subscription_update")).toBe("Plan change");
   });
 });
 
@@ -85,7 +84,7 @@ describe("pickPaymentMethod", () => {
     ({ status, methodDetails: { type: "card", card: { last4 } } }) as unknown as TransactionPaymentAttempt;
 
   test("prefers the captured payment's method", () => {
-    assert.deepEqual(pickPaymentMethod([card("error", "0002"), card("captured", "4242")]), {
+    expect(pickPaymentMethod([card("error", "0002"), card("captured", "4242")])).toEqual({
       type: "card",
       last4: "4242",
     });
@@ -93,10 +92,10 @@ describe("pickPaymentMethod", () => {
 
   test("has no last four digits for non-card methods", () => {
     const paypal = { status: "captured", methodDetails: { type: "paypal", card: null } } as unknown as TransactionPaymentAttempt;
-    assert.deepEqual(pickPaymentMethod([paypal]), { type: "paypal", last4: null });
+    expect(pickPaymentMethod([paypal])).toEqual({ type: "paypal", last4: null });
   });
 
   test("returns null without payments", () => {
-    assert.equal(pickPaymentMethod([]), null);
+    expect(pickPaymentMethod([])).toBe(null);
   });
 });
