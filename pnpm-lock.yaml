@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@paddle/better-auth':
-        specifier: 0.1.0
-        version: 0.1.0(@paddle/paddle-js@1.6.6)(@paddle/paddle-node-sdk@3.11.1)(better-auth@1.7.27(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))))(react@19.3.0)
+        specifier: 0.1.1
+        version: 0.1.1(@paddle/paddle-js@1.6.6)(@paddle/paddle-node-sdk@3.11.1)(better-auth@1.7.27(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))))(react@19.3.0)
       '@paddle/paddle-js':
         specifier: ^1.6.6
         version: 1.6.6
@@ -1235,8 +1235,8 @@ packages:
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
-  '@paddle/better-auth@0.1.0':
-    resolution: {integrity: sha512-rwJTusON1p3SWWRGJtWzK10TWn3Ut6jHG1EiywXFsJ5r0p11BwVpp9NTAjPRYadBLyhEvRxpvxQ3KTlfkFFJAw==}
+  '@paddle/better-auth@0.1.1':
+    resolution: {integrity: sha512-CsgM7x8/p5k9MvuE6rZBqd5pVpOP3zOkaArTA8DHMo3PRfHGCcPkKxP2j+QE1w53lqeSibgKC30lpudp+rIMyg==}
     engines: {node: '>=18'}
     peerDependencies:
       '@paddle/paddle-js': '>=1.0.0'
@@ -5840,7 +5840,7 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@paddle/better-auth@0.1.0(@paddle/paddle-js@1.6.6)(@paddle/paddle-node-sdk@3.11.1)(better-auth@1.7.27(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))))(react@19.3.0)':
+  '@paddle/better-auth@0.1.1(@paddle/paddle-js@1.6.6)(@paddle/paddle-node-sdk@3.11.1)(better-auth@1.7.27(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))))(react@19.3.0)':
     dependencies:
       '@paddle/paddle-node-sdk': 3.11.1
       better-auth: 1.7.27(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(kysely@0.29.9)(postgres@4.1.1))(next@16.4.6(@babel/core@7.29.13)(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))

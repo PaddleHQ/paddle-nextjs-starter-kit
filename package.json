@@ -15,7 +15,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@paddle/better-auth": "0.1.0",
+    "@paddle/better-auth": "0.1.1",
     "@paddle/paddle-js": "^1.6.6",
     "@paddle/paddle-node-sdk": "^3.11.1",
     "@t3-oss/env-nextjs": "^0.13.11",
