@@ -17,7 +17,7 @@ function subscription(overrides: Record<string, unknown> = {}): Subscription {
     items: [
       {
         quantity: 2,
-        price: { unitPrice: { amount: "1000", currencyCode: "USD" } },
+        price: { id: "pri_123", unitPrice: { amount: "1000", currencyCode: "USD" } },
         product: { name: "AeroEdit Pro", imageUrl: null },
       },
     ],
@@ -36,6 +36,10 @@ describe("toSubscriptionDetails", () => {
       cycle: { interval: "month", frequency: 1 },
     });
     expect(details.productName).toBe("AeroEdit Pro");
+  });
+
+  test("keeps the price ID so the current plan can be found in the catalog", () => {
+    expect(toSubscriptionDetails(subscription()).priceId).toBe("pri_123");
   });
 
   test("takes the next payment from the next transaction's total and billing date", () => {

@@ -5,6 +5,7 @@ export interface SubscriptionDetails {
   id: string;
   status: SubscriptionStatus;
   productName: string;
+  priceId: string;
   /** amount is null when nothing recurs, such as after cancellation. */
   price: { amount: string | null; currencyCode: string; cycle: { interval: Interval; frequency: number } };
   startedAt: string | null;
@@ -36,6 +37,7 @@ export function toSubscriptionDetails(subscription: Subscription): SubscriptionD
     id: subscription.id,
     status: subscription.status,
     productName: item.product.name,
+    priceId: item.price.id,
     // The recurring total, not the item's unit price: that's the base price, often in another currency than the customer pays.
     price: {
       amount: subscription.recurringTransactionDetails?.totals.total ?? null,

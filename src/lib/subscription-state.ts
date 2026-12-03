@@ -20,6 +20,11 @@ export function availableActions({ status, scheduledChange }: State): Subscripti
   }
 }
 
+// Paddle rejects a change while past due; paused and scheduled changes are blocked so a plan never moves under a pending pause or cancel.
+export function canChangePlan({ status, scheduledChange }: State): boolean {
+  return !scheduledChange && (status === "active" || status === "trialing");
+}
+
 export function subscriptionAlerts({ status, scheduledChange }: State): SubscriptionAlertKind[] {
   if (status === "canceled") return ["canceled"];
   const alerts: SubscriptionAlertKind[] = [];

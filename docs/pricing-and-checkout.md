@@ -24,19 +24,18 @@
 5. On success, Paddle redirects to `/checkout/success?transaction=<transactionId>`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
    - Anyone signed in can open that URL, so before the page says "Payment received" it checks with `hasPaid` ([`src/lib/payment.ts`](../src/lib/payment.ts)) that the transaction is paid and is this user's. Otherwise it shows "We couldn't find a payment".
 
-## Inline checkout (default)
+## Inline checkout
 
 [`src/components/checkout/inline-checkout.tsx`](../src/components/checkout/inline-checkout.tsx) embeds Paddle's payment form in the page, inside a `.paddle-checkout-frame` element. Everything around it is the app's own UI.
 
 - **Order summary:** [`order-summary.tsx`](../src/components/checkout/order-summary.tsx) is built from Paddle's checkout events (`checkout.loaded`, `checkout.updated` and so on). Subtotal, tax, discount and total update as the visitor changes their country or postcode. Components subscribe to these events with `useCheckoutEvents` from [`use-paddle.ts`](../src/components/paddle/use-paddle.ts), because Paddle.js accepts only one `eventCallback`.
-- **Monthly/yearly switch:** links to the other price's checkout page, which starts a new transaction for it.
-- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `checkoutTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
+- **Monthly/yearly switch:** swaps the price on the open checkout with `paddle.Checkout.updateItems`, so the transaction and Paddle's form stay as they are and nothing reloads. The switch shows the choice straight away, and the totals follow when Paddle's `checkout.items.updated` event arrives. The address bar then changes to the new price's `/checkout/<priceId>`, so a refresh keeps the billing period.
+- **Yearly offer:** under the switch, monthly buyers see "Save £48 a year" with a **Switch to yearly** link. [`use-yearly-saving.ts`](../src/components/checkout/use-yearly-saving.ts) works the amount out from `PricePreview` as twelve monthly payments minus the yearly price, in the checkout's country and currency. The line is hidden when yearly isn't cheaper.
+- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `resolvedTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
 
-## Overlay checkout
+## Using an overlay instead
 
-The same page has an **Open this checkout as an overlay** link. It reopens the same transaction with `displayMode: "overlay"`. When the visitor closes the overlay, checkout goes back inline. Page scrolling is locked while an overlay is open.
-
-To use the overlay only, without a checkout page:
+The kit ships with inline checkout only. To open Paddle's overlay from the pricing page, without a checkout page:
 
 1. Point **Get started** on the pricing cards in `tier-card.tsx` at a button that calls `startCheckout(tier, interval)` instead of linking to `/checkout/<priceId>`.
 2. Open the result with overlay settings:
@@ -52,6 +51,7 @@ To use the overlay only, without a checkout page:
    ```
 
 3. For signed-out visitors, `startCheckout` returns `{ signedOut: true }`. Send them to sign-up, then back to `/` to reopen checkout from there.
+4. Paddle's overlay doesn't stop the page behind it from scrolling. Set `overflow: hidden` on `<html>` on `checkout.loaded` and clear it on `checkout.closed`.
 
 ## An email Paddle already knows
 
