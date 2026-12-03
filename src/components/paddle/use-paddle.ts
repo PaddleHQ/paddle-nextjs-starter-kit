@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckoutEventNames, initializePaddle, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
+import { initializePaddle, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
 import { useEffect, useEffectEvent, useState } from "react";
 import { env } from "@/env";
 
@@ -11,9 +11,7 @@ function loadPaddle() {
   paddlePromise ??= initializePaddle({
     environment: env.NEXT_PUBLIC_PADDLE_ENV,
     token: env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,
-    checkout: { settings: { displayMode: "overlay", variant: "one-page" } },
     eventCallback: (event) => {
-      lockScrollBehindOverlay(event);
       for (const listener of listeners) listener(event);
     },
   });
@@ -34,16 +32,6 @@ export function useCheckoutEvents(listener: CheckoutListener) {
       listeners.delete(subscriber);
     };
   }, []);
-}
-
-// Paddle's overlay doesn't stop the page behind it from scrolling.
-function lockScrollBehindOverlay(event: PaddleEventData) {
-  const root = document.documentElement;
-  if (event.name === CheckoutEventNames.CHECKOUT_LOADED && event.data?.settings.display_mode !== "inline") {
-    root.style.overflow = "hidden";
-  } else if (event.name === CheckoutEventNames.CHECKOUT_CLOSED) {
-    root.style.overflow = "";
-  }
 }
 
 export type PaddleState = { status: "loading" } | { status: "ready"; paddle: Paddle } | { status: "error" };
