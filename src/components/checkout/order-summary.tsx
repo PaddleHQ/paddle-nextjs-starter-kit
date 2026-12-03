@@ -56,7 +56,7 @@ export function OrderSummary({ tier, interval, checkout, className }: Props) {
             )}
           </>
         ) : (
-          <span className="h-24 w-full animate-pulse rounded-[8px] bg-background" aria-label="Loading totals" />
+          <span className="h-24 w-full animate-pulse rounded-[8px] bg-skeleton" aria-label="Loading totals" />
         )}
       </dl>
     </aside>

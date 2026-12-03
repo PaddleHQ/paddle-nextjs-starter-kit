@@ -126,7 +126,7 @@ function FrameSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading checkout" className="flex flex-col gap-4">
       {[0, 1, 2].map((row) => (
-        <span key={row} className="h-12 w-full animate-pulse rounded-[8px] bg-muted" />
+        <span key={row} className="h-12 w-full animate-pulse rounded-[8px] bg-skeleton" />
       ))}
     </div>
   );

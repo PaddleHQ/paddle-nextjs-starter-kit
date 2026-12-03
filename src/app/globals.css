@@ -41,6 +41,8 @@
   --toolbar-foreground: #ffffff;
   --toolbar-border: transparent;
   --segmented-track: #ededef;
+  /* Darker than --muted so loading placeholders show on the tinted featured plan too. */
+  --skeleton: #dcdce0;
   --destructive-foreground: #ffffff;
   --radius: 10px;
   --chart-1: hsl(12 76% 61%);
@@ -75,6 +77,7 @@
     --toolbar-foreground: #f5f5f5;
     --toolbar-border: #2a2a2a;
     --segmented-track: #141414;
+    --skeleton: #2a2a2a;
   }
 }
 
@@ -103,6 +106,7 @@
   --toolbar-foreground: #f5f5f5;
   --toolbar-border: #2a2a2a;
   --segmented-track: #141414;
+  --skeleton: #2a2a2a;
 }
 
 @theme inline {
@@ -112,6 +116,7 @@
   --color-toolbar-foreground: var(--toolbar-foreground);
   --color-toolbar-border: var(--toolbar-border);
   --color-segmented-track: var(--segmented-track);
+  --color-skeleton: var(--skeleton);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

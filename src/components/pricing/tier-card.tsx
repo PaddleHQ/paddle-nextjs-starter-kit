@@ -57,8 +57,8 @@ function PriceAmount({ price, interval, currencyCode }: Pick<Props, "price" | "i
   if (price === "loading") {
     return (
       <div className="mt-8 flex flex-col gap-3" aria-busy="true" aria-label="Loading price">
-        <span className="h-[68px] w-32 animate-pulse rounded-[8px] bg-muted" />
-        <span className="h-5 w-40 animate-pulse rounded-[6px] bg-muted" />
+        <span className="h-[68px] w-32 animate-pulse rounded-[8px] bg-skeleton" />
+        <span className="h-5 w-40 animate-pulse rounded-[6px] bg-skeleton" />
       </div>
     );
   }

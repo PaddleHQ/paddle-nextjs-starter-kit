@@ -49,8 +49,9 @@ export function PricingTable({ tiers, heading, intro }: Props) {
         <div className="basis-full">{heading}</div>
         <div className="flex-[0_1_520px] text-[19px] leading-[1.45] text-muted-foreground">{intro}</div>
         <div className="flex flex-wrap items-center gap-4">
+          {/* The note arrives with Paddle's prices. Before the toggle, it grows into empty space instead of moving it. */}
+          <p className="min-h-5 text-sm text-muted-foreground">{yearlyNote(tiers, priceFor)}</p>
           <BillingToggle value={interval} onChange={setInterval} />
-          <p className="text-sm text-muted-foreground">{yearlyNote(tiers, priceFor)}</p>
         </div>
       </section>
 
