@@ -61,7 +61,8 @@ export function InlineCheckout({ tier, interval }: { tier: Tier; interval: Inter
         ...(mode === "inline" ? INLINE_SETTINGS : OVERLAY_SETTINGS),
         // Matches the site's theme: the footer toggle's choice, or the system setting.
         theme: resolvedTheme(),
-        successUrl: new URL("/checkout/success", window.location.origin).href,
+        // The success page looks this transaction up before it says the payment went through.
+        successUrl: new URL(`/checkout/success?transaction=${transaction.transactionId}`, window.location.origin).href,
       },
     });
     return () => paddle.Checkout.close();

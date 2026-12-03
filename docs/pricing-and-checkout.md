@@ -21,7 +21,8 @@
    - creates the transaction for that customer, tagged with `customData.userId`.
    - refuses with `ALREADY_SUBSCRIBED` when the user has a subscription that isn't canceled. The page then points them to the dashboard.
 4. The page opens Paddle Checkout for that transaction. The transaction already has the customer, so Paddle doesn't ask for an email.
-5. On success, Paddle redirects to `/checkout/success`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
+5. On success, Paddle redirects to `/checkout/success?transaction=<transactionId>`. That page reads `getEntitlements(userId)` and refreshes every 2 seconds until the plan appears. It gives up after about a minute with a "taking longer than usual" message.
+   - Anyone signed in can open that URL, so before the page says "Payment received" it checks with `hasPaid` ([`src/lib/payment.ts`](../src/lib/payment.ts)) that the transaction is paid and is this user's. Otherwise it shows "We couldn't find a payment".
 
 ## Inline checkout (default)
 
@@ -45,7 +46,7 @@ To use the overlay only, without a checkout page:
      transactionId,
      settings: {
        displayMode: "overlay",
-       successUrl: new URL("/checkout/success", window.location.origin).href,
+       successUrl: new URL(`/checkout/success?transaction=${transactionId}`, window.location.origin).href,
      },
    });
    ```
