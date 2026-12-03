@@ -5,7 +5,8 @@ import { ThemeToggle } from "./theme-toggle";
 const BUILT_WITH = [
   { href: "https://www.paddle.com", label: "Paddle", logo: "/assets/icons/logo/paddle-logo.svg", width: 81 },
   { href: "https://tailwindcss.com", label: "Tailwind CSS", logo: "/assets/icons/logo/tailwind-logo.svg", width: 194 },
-  { href: "https://supabase.com", label: "Supabase" },
+  { href: "https://www.better-auth.com", label: "Better Auth", logo: "/assets/icons/logo/better-auth-logo.svg", width: 156 },
+  { href: "https://orm.drizzle.team", label: "Drizzle", logo: "/assets/icons/logo/drizzle-logo.svg", width: 161 },
   { href: "https://nextjs.org", label: "Next.js", logo: "/assets/icons/logo/nextjs-logo.svg", width: 120 },
   { href: "https://ui.shadcn.com", label: "shadcn/ui", logo: "/assets/icons/logo/shadcn-logo.svg", width: 103 },
 ];
