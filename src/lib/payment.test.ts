@@ -4,7 +4,7 @@ import { hasPaid } from "./payment";
 const mocks = vi.hoisted(() => ({ getTransaction: vi.fn() }));
 
 vi.mock("@/lib/paddle", () => ({
-  paddleClient: { transactions: { get: (...args: unknown[]) => mocks.getTransaction(...args) } },
+  paddleSdk: { transactions: { get: (...args: unknown[]) => mocks.getTransaction(...args) } },
 }));
 
 const transaction = (userId: string | undefined, status: string) => ({

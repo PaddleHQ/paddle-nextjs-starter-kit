@@ -6,7 +6,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/env";
 import { plans } from "@/lib/catalog";
-import { paddleClient } from "@/lib/paddle";
+import { paddleSdk } from "@/lib/paddle";
 
 export const githubEnabled = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
 
@@ -22,7 +22,7 @@ export const auth = betterAuth({
   rateLimit: { customRules: { "/paddle/webhook": false } },
   plugins: [
     paddle({
-      paddleClient,
+      paddleClient: paddleSdk,
       webhookSecret: env.PADDLE_NOTIFICATION_WEBHOOK_SECRET,
       checkoutPage: "/checkout",
       createCustomerOnSignUp: false,
