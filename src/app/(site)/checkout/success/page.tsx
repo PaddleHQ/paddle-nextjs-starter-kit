@@ -21,9 +21,9 @@ export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checko
 
 async function PlanStatus({ searchParams }: Pick<PageProps<"/checkout/success">, "searchParams">) {
   const { user } = await requireSession();
-  const { plan } = await getEntitlements(user.id);
+  const entitlements = await getEntitlements(user.id);
 
-  if (!plan) {
+  if (!entitlements.hasAccess) {
     // Anyone signed in can open this URL, so check the transaction checkout sent us before saying they've paid.
     const { transaction } = await searchParams;
     if (!(await hasPaid(user.id, typeof transaction === "string" ? transaction : undefined))) return <NoPayment />;
@@ -36,11 +36,12 @@ async function PlanStatus({ searchParams }: Pick<PageProps<"/checkout/success">,
     );
   }
 
+  const { plan, interval } = entitlements;
   return (
     <>
       <h1 className="text-3xl font-medium">You’re on {plan.name}</h1>
       <p className="text-muted-foreground">
-        Your {plan.interval === "year" ? "yearly" : "monthly"} subscription is active. A receipt is on its way to {user.email}.
+        Your {interval && BILLING_LABELS[interval]} subscription is active. A receipt is on its way to {user.email}.
       </p>
       <Button asChild>
         <Link href="/dashboard">Go to your dashboard</Link>
@@ -48,6 +49,8 @@ async function PlanStatus({ searchParams }: Pick<PageProps<"/checkout/success">,
     </>
   );
 }
+
+const BILLING_LABELS = { month: "monthly", year: "yearly" } as const;
 
 function FinishingUp({ children }: { children: ReactNode }) {
   return (
