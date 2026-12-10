@@ -10,6 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "seed": "node scripts/seed.mts",
+    "checkout:style": "node scripts/style-checkout.mts",
     "auth:generate": "SKIP_ENV_VALIDATION=1 auth generate --config src/lib/auth.ts --output src/db/auth-schema.ts --yes",
     "test": "vitest run",
     "test:watch": "vitest"
