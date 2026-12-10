@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Tier } from "./catalog";
+import { PLACEHOLDER_PRICE_ID, type Tier } from "./catalog";
 import { planChangeProration, resolvePlanChange } from "./plan-change";
 
 const tier = (id: string): Tier => ({
@@ -29,6 +29,19 @@ describe("resolvePlanChange", () => {
   test("turns a tier and interval into the plugin's plan and annual flag", () => {
     expect(resolvePlanChange(current, request, tiers)).toEqual({ ok: true, plan: "starter", annual: false });
     expect(resolvePlanChange(current, { ...request, interval: "year" }, tiers)).toEqual({
+      ok: true,
+      plan: "starter",
+      annual: true,
+    });
+  });
+
+  test("refuses a tier whose price in src/catalog.ts is still a placeholder", () => {
+    const unfinished = { ...tier("starter"), prices: { month: PLACEHOLDER_PRICE_ID, year: "pri_starter_year" } } as Tier;
+    expect(resolvePlanChange(current, request, [unfinished, tier("pro")])).toEqual({
+      ok: false,
+      error: "We couldn't find that plan",
+    });
+    expect(resolvePlanChange(current, { ...request, interval: "year" }, [unfinished, tier("pro")])).toEqual({
       ok: true,
       plan: "starter",
       annual: true,
