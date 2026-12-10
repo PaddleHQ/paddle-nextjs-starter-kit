@@ -8,7 +8,6 @@ const tier = (id: string): Tier => ({
   description: "",
   features: [],
   featured: false,
-  productId: `pro_${id}`,
   prices: { month: `pri_${id}_month`, year: `pri_${id}_year` },
 });
 const tiers = [tier("starter"), tier("pro")];

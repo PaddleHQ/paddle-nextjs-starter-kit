@@ -1,11 +1,11 @@
 import { PricingTable } from "@/components/pricing/pricing-table";
-import { catalog } from "@/lib/catalog";
+import { tiers } from "@/lib/catalog";
 
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-[1160px] px-8">
       <PricingTable
-        tiers={catalog.tiers}
+        tiers={tiers}
         heading={
           <h1 className="font-display text-[clamp(56px,7.6vw,100px)] leading-none font-semibold tracking-[-0.03em]">
             Powerful design tools.

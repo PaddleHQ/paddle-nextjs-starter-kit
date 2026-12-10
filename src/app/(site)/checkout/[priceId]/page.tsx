@@ -4,14 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InlineCheckout } from "@/components/checkout/inline-checkout";
-import { catalog, findCatalogPrice, intervals } from "@/lib/catalog";
+import { findCatalogPrice, intervals, tiers } from "@/lib/catalog";
 import { requireSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Checkout | Aero Edit" };
 
 // Every catalog price gets a prerendered page. Any other ID is a 404, so checkout can't open for it.
 export async function generateStaticParams() {
-  return catalog.tiers.flatMap((tier) => intervals.map((interval) => ({ priceId: tier.prices[interval] })));
+  return tiers.flatMap((tier) => intervals.map((interval) => ({ priceId: tier.prices[interval] })));
 }
 
 export default function CheckoutPage({ params }: PageProps<"/checkout/[priceId]">) {

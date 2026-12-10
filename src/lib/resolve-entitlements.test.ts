@@ -9,7 +9,6 @@ const tiers: Tier[] = [
     description: "",
     features: ["1 workspace"],
     featured: false,
-    productId: "pro_starter",
     prices: { month: "pri_starter_month", year: "pri_starter_year" },
   },
   {
@@ -18,7 +17,6 @@ const tiers: Tier[] = [
     description: "",
     features: ["Integrations", "Unlimited workspaces"],
     featured: true,
-    productId: "pro_pro",
     prices: { month: "pri_pro_month", year: "pri_pro_year" },
   },
 ];
