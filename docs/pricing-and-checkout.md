@@ -31,7 +31,17 @@
 - **Order summary:** [`order-summary.tsx`](../src/components/checkout/order-summary.tsx) is built from Paddle's checkout events (`checkout.loaded`, `checkout.updated` and so on). Subtotal, tax, discount and total update as the visitor changes their country or postcode. Components subscribe to these events with `useCheckoutEvents` from [`use-paddle.ts`](../src/components/paddle/use-paddle.ts), because Paddle.js accepts only one `eventCallback`.
 - **Monthly/yearly switch:** swaps the price on the open checkout with `paddle.Checkout.updateItems`, so the transaction and Paddle's form stay as they are and nothing reloads. The switch shows the choice straight away, and the totals follow when Paddle's `checkout.items.updated` event arrives. The address bar then changes to the new price's `/checkout/<priceId>`, so a refresh keeps the billing period.
 - **Yearly offer:** under the switch, monthly buyers see "Save £48 a year" with a **Switch to yearly** link. [`use-yearly-saving.ts`](../src/components/checkout/use-yearly-saving.ts) works the amount out from `PricePreview` as twelve monthly payments minus the yearly price, in the checkout's country and currency. The line is hidden when yearly isn't cheaper.
-- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `resolvedTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
+- **Layout:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `resolvedTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
+
+## Checkout styles
+
+Paddle.js can't set colours, corners or fonts. Paddle keeps them as account settings, one set for light mode and one for dark. `pnpm checkout:style` sets them to match the site: the same button and field colours, 48px controls with 10px corners, flat inputs and labels above the fields.
+
+- Run it once per environment, like `pnpm seed`. The API key needs the `checkout_settings.write` permission.
+- These styles apply to every inline and hosted checkout on the Paddle account, not just this app. On an account other checkouts already use, check before you run it.
+- To change the look, edit [`scripts/style-checkout.mts`](../scripts/style-checkout.mts) and run it again. `LIGHT` and `DARK` copy the colour tokens from `src/app/globals.css`, so update both when you change the theme.
+- Paddle offers a fixed list of fonts, so the form uses Helvetica Neue rather than the site's Instrument Sans. The footer and focus ring colour can't be changed.
+- The same settings are under **Paddle > Checkout > Checkout configuration > Styling**, and [Paddle's branding guide](https://developer.paddle.com/build/checkout/brand-customize-inline-checkout) describes each one.
 
 ## Using an overlay instead
 
