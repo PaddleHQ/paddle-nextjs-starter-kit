@@ -5,8 +5,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     tsconfigPaths: true,
-    // The real catalog is gitignored and seeded per Paddle account, so tests use a fixed one.
-    alias: [{ find: /^@\/catalog\/catalog\.json$/, replacement: new URL("./src/test/catalog.json", import.meta.url).pathname }],
+    // src/catalog.ts holds each developer's own price IDs, so tests use a fixed catalog.
+    alias: [{ find: /^@\/catalog$/, replacement: new URL("./src/test/catalog.ts", import.meta.url).pathname }],
   },
   test: {
     environment: "jsdom",

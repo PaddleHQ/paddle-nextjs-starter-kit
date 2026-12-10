@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findCatalogPrice, plans } from "./catalog";
+import { PLACEHOLDER_PRICE_ID, type Tier, catalogProblems, findCatalogPrice, plans, tiers } from "./catalog";
 
 describe("findCatalogPrice", () => {
   it("finds a monthly price", () => {
@@ -25,36 +25,54 @@ describe("plans", () => {
   });
 });
 
+describe("catalogProblems", () => {
+  const tier = (id: string, month: string, year: string): Tier =>
+    ({ id, name: id, description: "", features: [], featured: false, prices: { month, year } }) as Tier;
+
+  it("accepts a filled-in catalog", () => {
+    expect(catalogProblems(tiers)).toEqual([]);
+  });
+
+  it("names each price still on the placeholder", () => {
+    expect(catalogProblems([tier("Pro", PLACEHOLDER_PRICE_ID, "pri_pro_year")])).toEqual([
+      "Pro monthly still has the placeholder price ID.",
+    ]);
+  });
+
+  it("rejects an ID that isn't a price, such as a product ID", () => {
+    expect(catalogProblems([tier("Pro", "pro_123", "pri_pro_year")])).toEqual([
+      'Pro monthly is "pro_123", which isn\'t a price ID (pri_…).',
+    ]);
+  });
+
+  it("rejects a price pasted into two places", () => {
+    expect(catalogProblems([tier("Starter", "pri_a", "pri_b"), tier("Pro", "pri_a", "pri_c")])).toEqual([
+      "Pro monthly reuses pri_a. Each tier and interval needs its own price.",
+    ]);
+  });
+
+  it("rejects a tier id used twice, since subscriptions are matched to tiers by id", () => {
+    expect(catalogProblems([tier("pro", "pri_a", "pri_b"), tier("pro", "pri_c", "pri_d")])).toEqual([
+      'Tier id "pro" is used twice.',
+    ]);
+  });
+
+  it("rejects an empty catalog", () => {
+    expect(catalogProblems([])).toEqual(["Add at least one tier."]);
+  });
+});
+
 describe("loading the catalog", () => {
   afterEach(() => {
-    vi.doUnmock("@/catalog/catalog.json");
-    vi.unstubAllEnvs();
+    vi.doUnmock("@/catalog");
     vi.resetModules();
   });
 
-  async function loadWith(json: unknown) {
+  it("refuses to load with the placeholder IDs and points to the docs", async () => {
     vi.resetModules();
-    vi.doMock("@/catalog/catalog.json", () => ({ default: json }));
-    return import("./catalog");
-  }
-
-  it("tells you to re-seed when the file is malformed", async () => {
-    await expect(loadWith({ environment: "sandbox", tiers: [] })).rejects.toThrow(/Run `pnpm seed`/);
-  });
-
-  it("refuses a catalog seeded for another Paddle environment", async () => {
-    vi.stubEnv("SKIP_ENV_VALIDATION", "");
-    vi.stubEnv("NEXT_PUBLIC_PADDLE_ENV", "sandbox");
-    vi.stubEnv("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN", "test_token");
-    vi.stubEnv("PADDLE_API_KEY", "pdl_sdbx_apikey_x");
-    vi.stubEnv("PADDLE_NOTIFICATION_WEBHOOK_SECRET", "secret");
-    vi.stubEnv("DATABASE_URL", "postgres://localhost/test");
-    vi.stubEnv("BETTER_AUTH_SECRET", "x".repeat(32));
-    vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
-    const { default: fixture } = await import("@/test/catalog.json");
-
-    await expect(loadWith({ ...fixture, environment: "production" })).rejects.toThrow(
-      /seeded for production but NEXT_PUBLIC_PADDLE_ENV is sandbox/,
-    );
+    vi.doMock("@/catalog", () => ({
+      tiers: tiers.map((t) => ({ ...t, prices: { month: PLACEHOLDER_PRICE_ID, year: PLACEHOLDER_PRICE_ID } })),
+    }));
+    await expect(import("./catalog")).rejects.toThrow(/src\/catalog\.ts needs your Paddle price IDs/);
   });
 });

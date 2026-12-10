@@ -1,45 +1,55 @@
 import type { PaddlePlan } from "@paddle/better-auth";
-import * as z from "zod";
-import catalogJSON from "@/catalog/catalog.json";
-import { env } from "@/env";
+import { tiers as catalogTiers } from "@/catalog";
 
 export const intervals = ["month", "year"] as const;
 export type Interval = (typeof intervals)[number];
 
-const tierSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  description: z.string(),
-  features: z.array(z.string()),
-  featured: z.boolean(),
-  productId: z.string().startsWith("pro_"),
-  prices: z.object({ month: z.string().startsWith("pri_"), year: z.string().startsWith("pri_") }),
-});
-
-const catalogSchema = z.object({
-  environment: z.enum(["sandbox", "production"]),
-  tiers: z.array(tierSchema).min(1),
-});
-
-export type Tier = z.infer<typeof tierSchema>;
-export type TierId = Tier["id"];
-
-function loadCatalog() {
-  const parsed = catalogSchema.safeParse(catalogJSON);
-  if (!parsed.success) {
-    throw new Error(`src/catalog/catalog.json is invalid. Run \`pnpm seed\` to regenerate it.\n${z.prettifyError(parsed.error)}`);
-  }
-  // Sandbox and live price IDs look alike, and a mismatch only fails later inside checkout.
-  if (!process.env.SKIP_ENV_VALIDATION && parsed.data.environment !== env.NEXT_PUBLIC_PADDLE_ENV) {
-    throw new Error(
-      `src/catalog/catalog.json was seeded for ${parsed.data.environment} but NEXT_PUBLIC_PADDLE_ENV is ${env.NEXT_PUBLIC_PADDLE_ENV}. Run \`pnpm seed\` again.`,
-    );
-  }
-  return parsed.data;
+export interface Tier {
+  /** Saved on each subscription as its plan, so changing it cuts off people already subscribed. */
+  id: string;
+  name: string;
+  description: string;
+  features: string[];
+  /** Highlighted as "Most popular" on the pricing page. */
+  featured: boolean;
+  /** Recurring Paddle prices from the same environment as NEXT_PUBLIC_PADDLE_ENV. */
+  prices: Record<Interval, `pri_${string}`>;
 }
 
-export const catalog = loadCatalog();
-export const tiers: Tier[] = catalog.tiers;
+export const PLACEHOLDER_PRICE_ID = "pri_REPLACE_ME";
+
+/** Problems Paddle wouldn't report clearly, or would only report once a customer reached checkout. */
+export function catalogProblems(tiers: Tier[]): string[] {
+  if (tiers.length === 0) return ["Add at least one tier."];
+  const problems: string[] = [];
+  const tierIds = new Set<string>();
+  const priceIds = new Set<string>();
+  for (const tier of tiers) {
+    if (tierIds.has(tier.id)) problems.push(`Tier id "${tier.id}" is used twice.`);
+    tierIds.add(tier.id);
+    for (const interval of intervals) {
+      const priceId: string = tier.prices[interval];
+      const label = `${tier.name} ${interval}ly`;
+      if (priceId === PLACEHOLDER_PRICE_ID) problems.push(`${label} still has the placeholder price ID.`);
+      else if (!priceId.startsWith("pri_")) problems.push(`${label} is "${priceId}", which isn't a price ID (pri_…).`);
+      else if (priceIds.has(priceId)) problems.push(`${label} reuses ${priceId}. Each tier and interval needs its own price.`);
+      priceIds.add(priceId);
+    }
+  }
+  return problems;
+}
+
+function loadTiers(): Tier[] {
+  const problems = catalogProblems(catalogTiers);
+  if (problems.length > 0) {
+    throw new Error(
+      `src/catalog.ts needs your Paddle price IDs. See docs/pricing-and-checkout.md.\n${problems.map((p) => `- ${p}`).join("\n")}`,
+    );
+  }
+  return catalogTiers;
+}
+
+export const tiers = loadTiers();
 
 /** The same tiers in the shape the Paddle Better Auth plugin expects. */
 export const plans: PaddlePlan[] = tiers.map((tier) => ({
@@ -50,7 +60,7 @@ export const plans: PaddlePlan[] = tiers.map((tier) => ({
 
 /** The only way to turn a price ID from a request into a plan, so checkout can't be opened for anything else. */
 export function findCatalogPrice(priceId: string): { tier: Tier; interval: Interval } | null {
-  for (const tier of catalog.tiers) {
+  for (const tier of tiers) {
     for (const interval of intervals) {
       if (tier.prices[interval] === priceId) return { tier, interval };
     }

@@ -1,14 +1,31 @@
 # Pricing and checkout
 
-## Plans come from the catalog config
+## Plans come from `src/catalog.ts`
 
-`pnpm seed` creates the plans defined in [`scripts/seed.mts`](../scripts/seed.mts) as products and prices in your Paddle account. It then writes their IDs to `src/catalog/catalog.json`. The app reads plans only from that file, through [`src/lib/catalog.ts`](../src/lib/catalog.ts).
+[`src/catalog.ts`](../src/catalog.ts) lists the plans you sell: each tier's name, description, features and its monthly and yearly Paddle price IDs. The app reads plans only from that file, through [`src/lib/catalog.ts`](../src/lib/catalog.ts). It ships with placeholder IDs, and the app won't build or start until you replace them.
 
-- To change plans, edit `TIERS` in `scripts/seed.mts` and run `pnpm seed` again. It reuses matching products and prices. A changed USD amount creates a new price, so existing subscribers keep their current price.
-- Each plan has fixed GBP and EUR prices for the countries in `LOCAL_MARKETS`, so UK and eurozone visitors see local prices even when automatic currency conversion is off. Everyone else sees USD, or a converted amount if your Paddle account has conversion on. Changing a GBP or EUR amount updates the existing price.
-- Prices use Paddle's `location` tax mode: they include tax where local law expects it, such as the UK and EU, and tax is added at checkout elsewhere. The pricing page shows the tax a price includes, or "Tax calculated at checkout" when there's none to show.
-- To change which plan is highlighted as "Most popular", set `featured: true` on that tier.
-- `catalog.json` is gitignored because the IDs belong to your Paddle account. Run `pnpm seed` once per environment, and again after switching `NEXT_PUBLIC_PADDLE_ENV`. The app refuses to start if the file was seeded for the other environment.
+### Create your products and prices
+
+Each tier needs a product in Paddle with two recurring prices: one billed every month and one billed every year. Use the same Paddle environment as `NEXT_PUBLIC_PADDLE_ENV`, because sandbox and live IDs look alike but only work in their own environment.
+
+**With the Paddle MCP server.** Connect your agent to the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp) using your sandbox API key, then ask it something like:
+
+> Using the Paddle MCP server, create a product for each tier in `src/catalog.ts`, using its name and description. Give each product a monthly and a yearly recurring price in USD: Starter $10 and $100, Pro $30 and $300, Advanced $60 and $600. Then replace the placeholder price IDs in `src/catalog.ts` with the new ones.
+
+**In the dashboard.** Go to **Paddle > Catalog > Products**, create a product for each tier, and add a monthly and a yearly price to each. Click the menu next to a price, choose **Copy price ID**, and paste it into `src/catalog.ts`.
+
+### Editing your plans
+
+- To add, remove or rename a tier, or change its features, edit `src/catalog.ts`. Changing a tier's `id` cuts off people already subscribed to it, because each subscription stores the tier `id` as its plan.
+- To change what a plan costs, create a new price in Paddle and swap its ID in. Existing subscribers stay on the old price until you move them.
+- To highlight a plan as "Most popular", set `featured: true` on that tier.
+- Paddle sets each visitor's currency and tax. To show local prices rather than converted ones, add price overrides for those countries in Paddle. The tax mode on each price decides whether the price includes tax.
+- When you go live, create the same products in your live account and swap in the live price IDs.
+
+### Checks on your price IDs
+
+- When the app builds or starts, it refuses placeholder IDs, IDs that aren't price IDs (`pri_…`), and a price used twice.
+- If the pricing page shows "Price unavailable right now", check that each price ID is from the same Paddle account and environment as your API key and client-side token. Also check that it's active, recurring, and billed on the interval it's listed under.
 
 ## How a purchase flows
 
