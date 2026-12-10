@@ -33,10 +33,9 @@ describe("catalogProblems", () => {
     expect(catalogProblems(tiers)).toEqual([]);
   });
 
-  it("names each price still on the placeholder", () => {
-    expect(catalogProblems([tier("Pro", PLACEHOLDER_PRICE_ID, "pri_pro_year")])).toEqual([
-      "Pro monthly still has the placeholder price ID.",
-    ]);
+  it("allows placeholders, so a fresh copy of the kit still deploys", () => {
+    const fresh = [tier("Starter", PLACEHOLDER_PRICE_ID, PLACEHOLDER_PRICE_ID), tier("Pro", PLACEHOLDER_PRICE_ID, PLACEHOLDER_PRICE_ID)];
+    expect(catalogProblems(fresh)).toEqual([]);
   });
 
   it("rejects an ID that isn't a price, such as a product ID", () => {
@@ -68,11 +67,27 @@ describe("loading the catalog", () => {
     vi.resetModules();
   });
 
-  it("refuses to load with the placeholder IDs and points to the docs", async () => {
+  async function loadWith(catalogTiers: Tier[]) {
     vi.resetModules();
-    vi.doMock("@/catalog", () => ({
-      tiers: tiers.map((t) => ({ ...t, prices: { month: PLACEHOLDER_PRICE_ID, year: PLACEHOLDER_PRICE_ID } })),
-    }));
-    await expect(import("./catalog")).rejects.toThrow(/src\/catalog\.ts needs your Paddle price IDs/);
+    vi.doMock("@/catalog", () => ({ tiers: catalogTiers }));
+    return import("./catalog");
+  }
+
+  it("is ready once every price is filled in", async () => {
+    expect((await loadWith(tiers)).catalogReady).toBe(true);
+  });
+
+  it("isn't ready while any placeholder is left, and never matches one to a plan", async () => {
+    const [starter, ...rest] = tiers;
+    const catalog = await loadWith([{ ...starter, prices: { ...starter.prices, year: PLACEHOLDER_PRICE_ID } }, ...rest]);
+    expect(catalog.catalogReady).toBe(false);
+    expect(catalog.findCatalogPrice(PLACEHOLDER_PRICE_ID)).toBeNull();
+  });
+
+  it("refuses to load a catalog with a mistake and points to the docs", async () => {
+    const [starter, ...rest] = tiers;
+    await expect(loadWith([{ ...starter, prices: { ...starter.prices, month: "pro_123" as `pri_${string}` } }, ...rest])).rejects.toThrow(
+      /src\/catalog\.ts has price IDs that won't work/,
+    );
   });
 });

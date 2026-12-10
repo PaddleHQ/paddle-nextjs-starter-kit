@@ -1,7 +1,15 @@
+import { CatalogSetup } from "@/components/pricing/catalog-setup";
 import { PricingTable } from "@/components/pricing/pricing-table";
-import { tiers } from "@/lib/catalog";
+import { catalogReady, tiers } from "@/lib/catalog";
 
 export default function HomePage() {
+  if (!catalogReady) {
+    return (
+      <main className="mx-auto max-w-[1160px] px-8 pt-[88px]">
+        <CatalogSetup />
+      </main>
+    );
+  }
   return (
     <main className="mx-auto max-w-[1160px] px-8">
       <PricingTable

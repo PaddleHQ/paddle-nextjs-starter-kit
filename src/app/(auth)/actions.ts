@@ -4,7 +4,7 @@ import { parseSetCookieHeader, toCookieOptions } from "better-auth/cookies";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
-import { env } from "@/env";
+import { appURL } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { safeCallbackURL } from "@/lib/callback-url";
 
@@ -42,7 +42,7 @@ async function callAuth(path: string, body: Record<string, unknown>): Promise<Au
   requestHeaders.set("content-type", "application/json");
 
   const response = await auth.handler(
-    new Request(new URL(`/api/auth${path}`, env.BETTER_AUTH_URL), {
+    new Request(new URL(`/api/auth${path}`, appURL.url), {
       method: "POST",
       headers: requestHeaders,
       body: JSON.stringify(body),

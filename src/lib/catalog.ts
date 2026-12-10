@@ -18,7 +18,9 @@ export interface Tier {
 
 export const PLACEHOLDER_PRICE_ID = "pri_REPLACE_ME";
 
-/** Problems Paddle wouldn't report clearly, or would only report once a customer reached checkout. */
+export const isPlaceholder = (priceId: string) => priceId === PLACEHOLDER_PRICE_ID;
+
+/** Mistakes Paddle would only report once a customer reached checkout. Placeholders are allowed so a fresh copy deploys. */
 export function catalogProblems(tiers: Tier[]): string[] {
   if (tiers.length === 0) return ["Add at least one tier."];
   const problems: string[] = [];
@@ -29,9 +31,9 @@ export function catalogProblems(tiers: Tier[]): string[] {
     tierIds.add(tier.id);
     for (const interval of intervals) {
       const priceId: string = tier.prices[interval];
+      if (isPlaceholder(priceId)) continue;
       const label = `${tier.name} ${interval}ly`;
-      if (priceId === PLACEHOLDER_PRICE_ID) problems.push(`${label} still has the placeholder price ID.`);
-      else if (!priceId.startsWith("pri_")) problems.push(`${label} is "${priceId}", which isn't a price ID (pri_…).`);
+      if (!priceId.startsWith("pri_")) problems.push(`${label} is "${priceId}", which isn't a price ID (pri_…).`);
       else if (priceIds.has(priceId)) problems.push(`${label} reuses ${priceId}. Each tier and interval needs its own price.`);
       priceIds.add(priceId);
     }
@@ -43,13 +45,16 @@ function loadTiers(): Tier[] {
   const problems = catalogProblems(catalogTiers);
   if (problems.length > 0) {
     throw new Error(
-      `src/catalog.ts needs your Paddle price IDs. See docs/pricing-and-checkout.md.\n${problems.map((p) => `- ${p}`).join("\n")}`,
+      `src/catalog.ts has price IDs that won't work. See docs/pricing-and-checkout.md.\n${problems.map((p) => `- ${p}`).join("\n")}`,
     );
   }
   return catalogTiers;
 }
 
 export const tiers = loadTiers();
+
+/** False until every placeholder in src/catalog.ts is replaced. The pricing page shows setup steps until then. */
+export const catalogReady = tiers.every((tier) => intervals.every((interval) => !isPlaceholder(tier.prices[interval])));
 
 /** The same tiers in the shape the Paddle Better Auth plugin expects. */
 export const plans: PaddlePlan[] = tiers.map((tier) => ({
@@ -60,6 +65,7 @@ export const plans: PaddlePlan[] = tiers.map((tier) => ({
 
 /** The only way to turn a price ID from a request into a plan, so checkout can't be opened for anything else. */
 export function findCatalogPrice(priceId: string): { tier: Tier; interval: Interval } | null {
+  if (isPlaceholder(priceId)) return null;
   for (const tier of tiers) {
     for (const interval of intervals) {
       if (tier.prices[interval] === priceId) return { tier, interval };

@@ -2,7 +2,7 @@
 
 ## Plans come from `src/catalog.ts`
 
-[`src/catalog.ts`](../src/catalog.ts) lists the plans you sell: each tier's name, description, features and its monthly and yearly Paddle price IDs. The app reads plans only from that file, through [`src/lib/catalog.ts`](../src/lib/catalog.ts). It ships with placeholder IDs, and the app won't build or start until you replace them.
+[`src/catalog.ts`](../src/catalog.ts) lists the plans you sell: each tier's name, description, features and its monthly and yearly Paddle price IDs. The app reads plans only from that file, through [`src/lib/catalog.ts`](../src/lib/catalog.ts). It ships with `pri_REPLACE_ME` placeholders, so a fresh copy builds and deploys. Until you replace them, the pricing page shows setup steps instead of plans, and no checkout opens.
 
 ### Create your products and prices
 
@@ -24,7 +24,7 @@ Each tier needs a product in Paddle with two recurring prices: one billed every 
 
 ### Checks on your price IDs
 
-- When the app builds or starts, it refuses placeholder IDs, IDs that aren't price IDs (`pri_…`), and a price used twice.
+- When the app builds or starts, it refuses IDs that aren't price IDs (`pri_…`), a price used twice and a tier `id` used twice.
 - If the pricing page shows "Price unavailable right now", check that each price ID is from the same Paddle account and environment as your API key and client-side token. Also check that it's active, recurring, and billed on the interval it's listed under.
 
 ## How a purchase flows
