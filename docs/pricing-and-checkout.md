@@ -25,7 +25,7 @@ Each tier needs a product in Paddle with two recurring prices: one billed every 
 ### Checks on your price IDs
 
 - When the app builds or starts, it refuses placeholder IDs, IDs that aren't price IDs (`pri_…`), and a price used twice.
-- When `pnpm dev` starts, it asks Paddle about each price and warns in the terminal if one isn't in your account, is archived, is one-time, or bills on the wrong interval. Otherwise a wrong ID only shows up as "Price unavailable right now" on the pricing page.
+- If the pricing page shows "Price unavailable right now", check that each price ID is from the same Paddle account and environment as your API key and client-side token. Also check that it's active, recurring, and billed on the interval it's listed under.
 
 ## How a purchase flows
 
