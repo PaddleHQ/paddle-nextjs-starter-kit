@@ -70,7 +70,29 @@ Paddle can't send webhooks to `localhost`. To test the whole flow, point a notif
 
 ## Deploying
 
-On Vercel, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build, so the database schema stays in step with the code. On another host, run `pnpm db:migrate` against your production database before starting the new version.
+The kit runs on any host that runs Next.js, with any PostgreSQL database. The deploy button uses Vercel and Neon because it can set both up for you.
+
+- **On Vercel**, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build, so the database schema stays in step with the code. `BETTER_AUTH_URL` can stay unset.
+- **On another host**, set every variable in the table above, including `BETTER_AUTH_URL`, for the build as well as at runtime. Run `pnpm db:migrate` against your production database before starting the new version.
+
+Before you take real payments, switch to your live Paddle account: live prices in `src/catalog.ts`, live credentials, a new database and a new `BETTER_AUTH_SECRET`. [Deploy and go live](.agents/skills/deploy-and-go-live/SKILL.md) lists every step.
+
+## Working with an AI agent
+
+The kit is set up for coding agents such as Claude Code, Codex and Cursor:
+
+- [`AGENTS.md`](AGENTS.md) gives agents the rules in [`CONTRIBUTING.md`](CONTRIBUTING.md) and the version-matched Next.js docs.
+- [`.agents/skills/`](.agents/skills) holds skills for the jobs you're most likely to ask for. Codex and Cursor load them from there, and Claude Code from `.claude/skills`, which links to the same folder.
+
+| Skill | Use it to |
+| --- | --- |
+| [`edit-plans`](.agents/skills/edit-plans/SKILL.md) | Set up or change your plans and Paddle prices. |
+| [`gate-features`](.agents/skills/gate-features/SKILL.md) | Limit features to paying users or to specific plans. |
+| [`extend-billing`](.agents/skills/extend-billing/SKILL.md) | React to webhooks, or change checkout, plan changes, pause and cancel. |
+| [`test-billing-locally`](.agents/skills/test-billing-locally/SKILL.md) | Test against the Paddle sandbox, and find out why a purchase didn't show up. |
+| [`deploy-and-go-live`](.agents/skills/deploy-and-go-live/SKILL.md) | Deploy anywhere and switch to live payments. |
+
+Connect the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp) too, so your agent can create products and prices in your Paddle account.
 
 ## Scripts
 
@@ -86,5 +108,6 @@ On Vercel, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build
 
 ## More docs
 
+- [Changing the code](CONTRIBUTING.md): the rules the kit is built on, and how to check a change.
 - [Pricing and checkout](docs/pricing-and-checkout.md): the catalog, how a purchase flows, inline checkout and the overlay alternative.
 - [Plan changes](docs/plan-changes.md): upgrades, downgrades and the proration policy.
