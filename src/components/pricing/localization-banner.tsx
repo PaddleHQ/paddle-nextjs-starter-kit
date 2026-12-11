@@ -46,7 +46,7 @@ export function LocalizationBanner() {
           <ChevronDown aria-hidden className="pointer-events-none absolute top-2 right-2.5 size-4 opacity-70" />
         </label>
         <Link
-          href="https://developer.paddle.com/build/products/offer-localized-pricing"
+          href="https://developer.paddle.com/build/products/offer-localized-pricing?utm_source=dx&utm_medium=paddle-nextjs-starter-kit"
           target="_blank"
           rel="noopener noreferrer"
           className={`hidden items-center gap-1 rounded-sm underline decoration-current/40 underline-offset-4 hover:decoration-current sm:flex ${TOOLBAR_FOCUS}`}

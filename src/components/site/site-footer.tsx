@@ -3,7 +3,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 // Logos render in the text colour through a mask, so one SVG works in both themes. Width is at 24px tall.
 const BUILT_WITH = [
-  { href: "https://www.paddle.com", label: "Paddle", logo: "/assets/icons/logo/paddle-logo.svg", width: 81 },
+  { href: "https://www.paddle.com?utm_source=dx&utm_medium=paddle-nextjs-starter-kit", label: "Paddle", logo: "/assets/icons/logo/paddle-logo.svg", width: 81 },
   { href: "https://tailwindcss.com", label: "Tailwind CSS", logo: "/assets/icons/logo/tailwind-logo.svg", width: 194 },
   { href: "https://www.better-auth.com", label: "Better Auth", logo: "/assets/icons/logo/better-auth-logo.svg", width: 156 },
   { href: "https://orm.drizzle.team", label: "Drizzle", logo: "/assets/icons/logo/drizzle-logo.svg", width: 161 },
@@ -12,7 +12,7 @@ const BUILT_WITH = [
 ];
 
 const FOOTER_LINKS = [
-  { href: "https://developer.paddle.com", label: "Docs" },
+  { href: "https://developer.paddle.com?utm_source=dx&utm_medium=paddle-nextjs-starter-kit", label: "Docs" },
   { href: "https://github.com/PaddleHQ/paddle-nextjs-starter-kit/releases", label: "Changelog" },
   { href: "https://www.paddle.com/legal/terms", label: "Terms" },
   { href: "https://www.paddle.com/legal/privacy", label: "Privacy" },
@@ -46,7 +46,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-2">
             <p className="font-medium">Aero Edit, a Paddle demo brand</p>
             <a
-              href="https://www.paddle.com"
+              href="https://www.paddle.com?utm_source=dx&utm_medium=paddle-nextjs-starter-kit"
               target="_blank"
               rel="noopener noreferrer"
               className={`flex items-center gap-2 self-start rounded-sm text-muted-foreground transition-colors hover:text-foreground ${FOCUS_RING}`}
