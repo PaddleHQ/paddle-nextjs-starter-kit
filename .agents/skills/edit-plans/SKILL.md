@@ -26,7 +26,7 @@ If the Paddle MCP server is connected, create them with it:
 2. Add a monthly price (`billing_cycle: { interval: "month", frequency: 1 }`) and a yearly price (`interval: "year"`) to each. Ask the user for amounts and currency if they haven't given them.
 3. Write the new price IDs into `src/catalog.ts`.
 
-If it isn't connected, tell the user how to connect it (https://developer.paddle.com/sdks/ai/paddle-mcp?utm_source=dx&utm_medium=paddle-nextjs-starter-kit), or to create the prices in **Paddle > Catalog > Products** and paste the IDs. Don't invent price IDs.
+If it isn't connected, point the user to the [Paddle MCP server setup guide](https://developer.paddle.com/sdks/ai/paddle-mcp?utm_source=dx&utm_medium=paddle-nextjs-starter-kit), or tell them to create the prices in **Paddle > Catalog > Products** and paste the IDs. Don't invent price IDs.
 
 ## Change the plans
 
