@@ -1,7 +1,7 @@
 // The rules for changing plan, kept in one place. Type-only catalog imports, so the dialog can use it in the browser.
 import type { PlanChangeContext, ProrationBillingMode } from "@paddle/better-auth";
 import type { SubscriptionDetails } from "@/lib/billing-mappers";
-import type { Interval, Tier } from "@/lib/catalog";
+import { type Interval, type Tier, isPlaceholder } from "@/lib/catalog";
 import { canChangePlan } from "@/lib/subscription-state";
 
 /**
@@ -55,7 +55,8 @@ export function resolvePlanChange(
   if (!current || current.id !== request.subscriptionId) return { ok: false, error: "We couldn't find that subscription" };
   if (!canChangePlan(current)) return { ok: false, error: PLAN_CHANGE_UNAVAILABLE };
   const tier = tiers.find((candidate) => candidate.id === request.tierId);
-  if (!tier) return { ok: false, error: "We couldn't find that plan" };
+  // A tier still on a placeholder in src/catalog.ts has no Paddle price to move to.
+  if (!tier || isPlaceholder(tier.prices[request.interval])) return { ok: false, error: "We couldn't find that plan" };
   if (tier.prices[request.interval] === current.priceId) return { ok: false, error: "You're already on this plan." };
   return { ok: true, plan: tier.id, annual: request.interval === "year" };
 }

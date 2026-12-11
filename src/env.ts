@@ -14,7 +14,8 @@ export const env = createEnv({
       .regex(/^pdl_(sdbx|live)_apikey_/, "Must be a Paddle API key (pdl_sdbx_apikey_… or pdl_live_apikey_…)"),
     PADDLE_NOTIFICATION_WEBHOOK_SECRET: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32, "Must be at least 32 characters"),
-    BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+    // Optional on Vercel, where src/lib/app-url.ts uses the deployment's own URL.
+    BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }).optional(),
     GITHUB_CLIENT_ID: z.string().optional(),
     GITHUB_CLIENT_SECRET: z.string().optional(),
   },
@@ -44,6 +45,13 @@ export const env = createEnv({
           code: "custom",
           path: ["PADDLE_API_KEY"],
           message: `Must start with ${expected.apiKey} when NEXT_PUBLIC_PADDLE_ENV is ${vars.NEXT_PUBLIC_PADDLE_ENV}`,
+        });
+      }
+      if (isServer && !vars.BETTER_AUTH_URL && !process.env.VERCEL) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["BETTER_AUTH_URL"],
+          message: "Set it to the URL the app is served from, such as http://localhost:3000",
         });
       }
       if (isServer && !vars.GITHUB_CLIENT_ID !== !vars.GITHUB_CLIENT_SECRET) {

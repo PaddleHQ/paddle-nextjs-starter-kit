@@ -5,6 +5,7 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { env } from "@/env";
+import { appURL } from "@/lib/app-url";
 import { plans } from "@/lib/catalog";
 import { paddleSdk } from "@/lib/paddle";
 import { planChangeProration } from "@/lib/plan-change";
@@ -13,7 +14,8 @@ export const githubEnabled = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_S
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.BETTER_AUTH_URL,
+  baseURL: appURL.url,
+  trustedOrigins: appURL.trustedOrigins,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true },
   socialProviders: githubEnabled

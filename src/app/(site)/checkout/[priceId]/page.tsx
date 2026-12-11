@@ -10,8 +10,10 @@ import { requireSession } from "@/lib/session";
 export const metadata: Metadata = { title: "Checkout | Aero Edit" };
 
 // Every catalog price gets a prerendered page. Any other ID is a 404, so checkout can't open for it.
+// Until src/catalog.ts is filled in, that's one placeholder page that 404s, since Cache Components needs at least one.
 export async function generateStaticParams() {
-  return tiers.flatMap((tier) => intervals.map((interval) => ({ priceId: tier.prices[interval] })));
+  const priceIds = new Set(tiers.flatMap((tier) => intervals.map((interval) => tier.prices[interval])));
+  return [...priceIds].map((priceId) => ({ priceId }));
 }
 
 export default function CheckoutPage({ params }: PageProps<"/checkout/[priceId]">) {
