@@ -8,7 +8,7 @@
 
 Each tier needs a product in Paddle with two recurring prices: one billed every month and one billed every year. Use the same Paddle environment as `NEXT_PUBLIC_PADDLE_ENV`, because sandbox and live IDs look alike but only work in their own environment.
 
-**With the Paddle MCP server.** Connect your agent to the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp) using your sandbox API key, then ask it something like:
+**With the Paddle MCP server.** Connect your agent to the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp?utm_source=dx&utm_medium=paddle-nextjs-starter-kit) using your sandbox API key, then ask it something like:
 
 > Using the Paddle MCP server, create a product for each tier in `src/catalog.ts`, using its name and description. Give each product a monthly and a yearly recurring price in USD: Starter $10 and $100, Pro $30 and $300, Advanced $60 and $600. Then replace the placeholder price IDs in `src/catalog.ts` with the new ones.
 
@@ -48,7 +48,7 @@ Each tier needs a product in Paddle with two recurring prices: one billed every 
 - **Order summary:** [`order-summary.tsx`](../src/components/checkout/order-summary.tsx) is built from Paddle's checkout events (`checkout.loaded`, `checkout.updated` and so on). Subtotal, tax, discount and total update as the visitor changes their country or postcode. Components subscribe to these events with `useCheckoutEvents` from [`use-paddle.ts`](../src/components/paddle/use-paddle.ts), because Paddle.js accepts only one `eventCallback`.
 - **Monthly/yearly switch:** swaps the price on the open checkout with `paddle.Checkout.updateItems`, so the transaction and Paddle's form stay as they are and nothing reloads. The switch shows the choice straight away, and the totals follow when Paddle's `checkout.items.updated` event arrives. The address bar then changes to the new price's `/checkout/<priceId>`, so a refresh keeps the billing period.
 - **Yearly offer:** under the switch, monthly buyers see "Save £48 a year" with a **Switch to yearly** link. [`use-yearly-saving.ts`](../src/components/checkout/use-yearly-saving.ts) works the amount out from `PricePreview` as twelve monthly payments minus the yearly price, in the checkout's country and currency. The line is hidden when yearly isn't cheaper.
-- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `resolvedTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout) for every setting.
+- **Look and feel:** change `INLINE_SETTINGS` in `inline-checkout.tsx` (`variant`, `frameStyle`, `frameInitialHeight`). The theme follows the visitor's light or dark setting, through `resolvedTheme()`. See [Paddle's inline checkout guide](https://developer.paddle.com/build/checkout/build-branded-inline-checkout?utm_source=dx&utm_medium=paddle-nextjs-starter-kit) for every setting.
 
 ## Using an overlay instead
 

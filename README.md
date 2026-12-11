@@ -1,10 +1,10 @@
 # Paddle Billing Next.js starter kit
 
-A subscription app built with Next.js and [Paddle Billing](https://www.paddle.com/billing): a localized pricing page, inline checkout, and a dashboard where customers manage their subscription. Paddle webhooks keep each user's subscription in your own database, so the app can decide what they have access to without calling Paddle.
+A subscription app built with Next.js and [Paddle Billing](https://www.paddle.com/billing?utm_source=dx&utm_medium=paddle-nextjs-starter-kit): a localized pricing page, inline checkout, and a dashboard where customers manage their subscription. Paddle webhooks keep each user's subscription in your own database, so the app can decide what they have access to without calling Paddle.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-nextjs-starter-kit&env=PADDLE_API_KEY%2CNEXT_PUBLIC_PADDLE_CLIENT_TOKEN%2CPADDLE_NOTIFICATION_WEBHOOK_SECRET%2CNEXT_PUBLIC_PADDLE_ENV%2CBETTER_AUTH_SECRET&envDescription=Paddle%20credentials%20from%20the%20same%20account%2C%20and%20a%20random%20secret%20for%20Better%20Auth%20%28openssl%20rand%20-base64%2032%29.&envLink=https%3A%2F%2Fdeveloper.paddle.com%2Fget-started%2Fstarter-kits%2Fnextjs-saas&project-name=paddle-nextjs-starter-kit&repository-name=paddle-nextjs-starter-kit&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-nextjs-starter-kit&env=PADDLE_API_KEY%2CNEXT_PUBLIC_PADDLE_CLIENT_TOKEN%2CPADDLE_NOTIFICATION_WEBHOOK_SECRET%2CNEXT_PUBLIC_PADDLE_ENV%2CBETTER_AUTH_SECRET&envDescription=Paddle%20credentials%20from%20the%20same%20account%2C%20and%20a%20random%20secret%20for%20Better%20Auth%20%28openssl%20rand%20-base64%2032%29.&envLink=https%3A%2F%2Fdeveloper.paddle.com%2Fget-started%2Fstarter-kits%2Fnextjs-saas%3Futm_source%3Ddx%26utm_medium%3Dpaddle-nextjs-starter-kit&project-name=paddle-nextjs-starter-kit&repository-name=paddle-nextjs-starter-kit&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D)
 
-The [step-by-step tutorial](https://developer.paddle.com/get-started/starter-kits/nextjs-saas) on the Paddle developer docs takes you from this button to a test payment.
+The [step-by-step tutorial](https://developer.paddle.com/get-started/starter-kits/nextjs-saas?utm_source=dx&utm_medium=paddle-nextjs-starter-kit) on the Paddle developer docs takes you from this button to a test payment.
 
 ## What's included
 
@@ -37,7 +37,7 @@ The Paddle Better Auth plugin does most of the billing work. It links each user 
 
 ## Your plans
 
-Plans live in [`src/catalog.ts`](src/catalog.ts). It ships with placeholder price IDs, and the pricing page shows setup steps until you replace them with prices from your own Paddle account. [Pricing and checkout](docs/pricing-and-checkout.md) explains how to create them, in the Paddle dashboard or with the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp).
+Plans live in [`src/catalog.ts`](src/catalog.ts). It ships with placeholder price IDs, and the pricing page shows setup steps until you replace them with prices from your own Paddle account. [Pricing and checkout](docs/pricing-and-checkout.md) explains how to create them, in the Paddle dashboard or with the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp?utm_source=dx&utm_medium=paddle-nextjs-starter-kit).
 
 ## Run it locally
 
@@ -70,7 +70,29 @@ Paddle can't send webhooks to `localhost`. To test the whole flow, point a notif
 
 ## Deploying
 
-On Vercel, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build, so the database schema stays in step with the code. On another host, run `pnpm db:migrate` against your production database before starting the new version.
+The kit runs on any host that runs Next.js, with any PostgreSQL database. The deploy button uses Vercel and Neon because it can set both up for you.
+
+- **On Vercel**, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build, so the database schema stays in step with the code. `BETTER_AUTH_URL` can stay unset.
+- **On another host**, set every variable in the table above, including `BETTER_AUTH_URL`, for the build as well as at runtime. Run `pnpm db:migrate` against your production database before starting the new version.
+
+Before you take real payments, switch to your live Paddle account: live prices in `src/catalog.ts`, live credentials, a new database and a new `BETTER_AUTH_SECRET`. [Deploy and go live](.agents/skills/deploy-and-go-live/SKILL.md) lists every step.
+
+## Working with an AI agent
+
+The kit is set up for coding agents such as Claude Code, Codex and Cursor:
+
+- [`AGENTS.md`](AGENTS.md) gives agents the rules in [`CONTRIBUTING.md`](CONTRIBUTING.md) and the version-matched Next.js docs.
+- [`.agents/skills/`](.agents/skills) holds skills for the jobs you're most likely to ask for. Codex and Cursor load them from there, and Claude Code from `.claude/skills`, which links to the same folder.
+
+| Skill | Use it to |
+| --- | --- |
+| [`edit-plans`](.agents/skills/edit-plans/SKILL.md) | Set up or change your plans and Paddle prices. |
+| [`gate-features`](.agents/skills/gate-features/SKILL.md) | Limit features to paying users or to specific plans. |
+| [`extend-billing`](.agents/skills/extend-billing/SKILL.md) | React to webhooks, or change checkout, plan changes, pause and cancel. |
+| [`test-billing-locally`](.agents/skills/test-billing-locally/SKILL.md) | Test against the Paddle sandbox, and find out why a purchase didn't show up. |
+| [`deploy-and-go-live`](.agents/skills/deploy-and-go-live/SKILL.md) | Deploy anywhere and switch to live payments. |
+
+Connect the [Paddle MCP server](https://developer.paddle.com/sdks/ai/paddle-mcp?utm_source=dx&utm_medium=paddle-nextjs-starter-kit) too, so your agent can create products and prices in your Paddle account.
 
 ## Scripts
 
@@ -86,5 +108,6 @@ On Vercel, [`vercel.json`](vercel.json) runs `pnpm db:migrate` before each build
 
 ## More docs
 
+- [Changing the code](CONTRIBUTING.md): the rules the kit is built on, and how to check a change.
 - [Pricing and checkout](docs/pricing-and-checkout.md): the catalog, how a purchase flows, inline checkout and the overlay alternative.
 - [Plan changes](docs/plan-changes.md): upgrades, downgrades and the proration policy.

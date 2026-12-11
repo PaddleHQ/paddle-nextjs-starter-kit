@@ -1,4 +1,4 @@
-const SETUP_GUIDE = "https://developer.paddle.com/get-started/starter-kits/nextjs-saas";
+const SETUP_GUIDE = "https://developer.paddle.com/get-started/starter-kits/nextjs-saas?utm_source=dx&utm_medium=paddle-nextjs-starter-kit";
 
 /** Shown in place of the plans until src/catalog.ts has real price IDs, so a fresh deploy explains itself. */
 export function CatalogSetup() {
