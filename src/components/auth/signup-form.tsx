@@ -5,6 +5,7 @@ import { signUp, type AuthFormState } from "@/app/(auth)/actions";
 import { AuthField } from "@/components/auth/auth-field";
 import { FormError } from "@/components/auth/form-error";
 import { Button } from "@/components/ui/button";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password";
 
 export function SignupForm({ callbackURL }: { callbackURL?: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(signUp, {});
@@ -21,7 +22,15 @@ export function SignupForm({ callbackURL }: { callbackURL?: string }) {
         required
         defaultValue={state.values?.email}
       />
-      <AuthField id="password" label="Password" type="password" autoComplete="new-password" minLength={8} required />
+      <AuthField
+        id="password"
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        minLength={PASSWORD_MIN_LENGTH}
+        required
+        hint={`At least ${PASSWORD_MIN_LENGTH} characters`}
+      />
       <Button type="submit" className="w-full" disabled={pending}>
         Sign up
       </Button>

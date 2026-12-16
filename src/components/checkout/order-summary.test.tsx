@@ -47,19 +47,17 @@ describe("OrderSummary", () => {
     expect(screen.getByRole("button", { name: "Yearly" })).toHaveProperty("disabled", true);
   });
 
-  it("offers the yearly saving while monthly is selected", async () => {
-    const onIntervalChange = renderSummary({ saving: { status: "ready", amount: "£48" } });
+  it("shows the yearly saving while monthly is selected", () => {
+    renderSummary({ saving: { status: "ready", amount: "£48" } });
 
-    expect(screen.getByText("Save £48 a year").closest("[aria-hidden='true']")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Switch to yearly" }));
-    expect(onIntervalChange).toHaveBeenCalledWith("year");
+    expect(screen.getByText("Save £48 a year").getAttribute("aria-hidden")).toBe("false");
   });
 
   it("confirms the saving once yearly is selected", () => {
     renderSummary({ interval: "year", checkout: checkout({}, "year"), saving: { status: "ready", amount: "£48" } });
 
     expect(screen.getByText("You’re saving £48 a year").getAttribute("aria-hidden")).toBe("false");
-    expect(screen.queryByRole("button", { name: "Switch to yearly" })).toBeNull();
+    expect(screen.getByText("Save £48 a year").getAttribute("aria-hidden")).toBe("true");
   });
 
   it("shows no offer when yearly isn't cheaper", () => {

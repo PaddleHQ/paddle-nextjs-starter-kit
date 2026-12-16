@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/session";
 import { AeroEditLogo } from "./aeroedit-logo";
+import { DashboardLink } from "./dashboard-link";
 import { FOCUS_RING } from "./focus-ring";
 
 export function SiteHeader() {
@@ -30,9 +31,7 @@ async function AccountActions() {
   const session = await getSession();
   if (session) {
     return (
-      <Link href="/dashboard" className={`${PRIMARY_NAV_BUTTON} ${FOCUS_RING}`}>
-        Dashboard
-      </Link>
+      <DashboardLink className={`${PRIMARY_NAV_BUTTON} ${FOCUS_RING}`}>Dashboard</DashboardLink>
     );
   }
   return (

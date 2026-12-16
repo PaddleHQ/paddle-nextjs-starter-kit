@@ -58,7 +58,7 @@ export function PricingTable({ tiers, heading, intro }: Props) {
       <section
         aria-label="Plans"
         style={{ "--plans": tiers.length } as React.CSSProperties}
-        className="grid grid-cols-1 divide-y divide-border border-t border-border md:grid-cols-[repeat(var(--plans),minmax(0,1fr))] md:divide-x md:divide-y-0"
+        className="grid grid-cols-1 divide-y divide-border border-x border-t border-border md:grid-cols-[repeat(var(--plans),minmax(0,1fr))] md:divide-x md:divide-y-0"
       >
         {tiers.map((tier) => (
           <TierCard
