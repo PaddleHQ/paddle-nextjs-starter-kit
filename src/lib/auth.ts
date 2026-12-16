@@ -8,6 +8,7 @@ import { env } from "@/env";
 import { appURL } from "@/lib/app-url";
 import { plans } from "@/lib/catalog";
 import { paddleSdk } from "@/lib/paddle";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password";
 import { planChangeProration } from "@/lib/plan-change";
 
 export const githubEnabled = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
@@ -17,7 +18,7 @@ export const auth = betterAuth({
   baseURL: appURL.url,
   trustedOrigins: appURL.trustedOrigins,
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, minPasswordLength: PASSWORD_MIN_LENGTH },
   socialProviders: githubEnabled
     ? { github: { clientId: env.GITHUB_CLIENT_ID!, clientSecret: env.GITHUB_CLIENT_SECRET! } }
     : {},

@@ -7,6 +7,7 @@ import * as z from "zod";
 import { appURL } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
 import { safeCallbackURL } from "@/lib/callback-url";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password";
 
 export type AuthFormState = {
   error?: string;
@@ -24,7 +25,7 @@ const API_ERROR_MESSAGES: Record<string, string> = {
 const signUpSchema = z.object({
   name: z.string().trim().min(1, "Enter your name"),
   email: z.email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
+  password: z.string().min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`),
 });
 
 const signInSchema = z.object({

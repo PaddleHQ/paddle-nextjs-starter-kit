@@ -40,7 +40,7 @@ export function OrderSummary({ tier, interval, checkout, saving, onIntervalChang
 
       <div className="flex flex-col gap-3">
         <IntervalSwitch interval={interval} onChange={onIntervalChange} disabled={!checkout} />
-        <YearlyUpsell interval={interval} saving={saving} onSwitch={() => onIntervalChange("year")} />
+        <SavingNote interval={interval} saving={saving} />
       </div>
 
       <ul className="flex flex-col gap-2 text-sm">
@@ -128,7 +128,7 @@ function IntervalSwitch({
   );
 }
 
-function YearlyUpsell({ interval, saving, onSwitch }: { interval: Interval; saving: YearlySaving; onSwitch: () => void }) {
+function SavingNote({ interval, saving }: { interval: Interval; saving: YearlySaving }) {
   if (saving.status === "none") return null;
   // One line is reserved while the saving loads, and both messages share a grid cell, so nothing below moves when the
   // saving arrives or the billing period changes.
@@ -138,20 +138,9 @@ function YearlyUpsell({ interval, saving, onSwitch }: { interval: Interval; savi
         <>
           <p
             aria-hidden={interval !== "month"}
-            className={cn(
-              "col-start-1 row-start-1 flex flex-wrap justify-between gap-x-4",
-              interval !== "month" && "invisible",
-            )}
+            className={cn("col-start-1 row-start-1 font-medium", interval !== "month" && "invisible")}
           >
-            <span className="font-medium">Save {saving.amount} a year</span>
-            <button
-              type="button"
-              onClick={onSwitch}
-              // The pseudo-element makes the tap target taller than the line of text.
-              className={cn("relative cursor-pointer rounded-[4px] underline underline-offset-4 after:absolute after:-inset-2", FOCUS_RING)}
-            >
-              Switch to yearly
-            </button>
+            Save {saving.amount} a year
           </p>
           <p
             aria-hidden={interval !== "year"}

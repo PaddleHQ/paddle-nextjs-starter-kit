@@ -15,7 +15,7 @@ interface Props {
 /** One column of the plans ledger. */
 export function TierCard({ tier, interval, price, currencyCode }: Props) {
   return (
-    <article className={cn("relative flex flex-col px-8 pt-10 pb-12", tier.featured && "bg-muted")}>
+    <article className={cn("relative flex flex-col px-8 pt-10 pb-12", tier.featured && "z-10 bg-muted shadow-lg")}>
       {tier.featured && <span aria-hidden className="absolute inset-x-0 -top-px h-0.5 bg-foreground" />}
       <header className="flex items-start justify-between gap-3">
         <h2 className="text-[22px] leading-tight font-semibold">{tier.name}</h2>
